@@ -1,0 +1,214 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdminEmail() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'santhak60@gmail.com';
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        isVerifiedAdminEmail()
+        || (
+          request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        )
+      );
+    }
+
+    function isValidOptionalString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidRequiredString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmail(val) {
+      return isValidRequiredString(val, 5, 120) && val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidStringArray(listVal, maxItems) {
+      return listVal is list
+        && listVal.size() <= maxItems
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 100));
+    }
+
+    function isValidStatus(val) {
+      return val in ['new', 'contacted', 'confirmed', 'archived'];
+    }
+
+    function isValidBookingCreate(data) {
+      return data.keys().hasAll([
+          'ref', 'packageId', 'packageTitle', 'duration', 'stayTier',
+          'departureDate', 'boardingCity', 'travelersText', 'estimatedTotal',
+          'travelerName', 'phone', 'email', 'city', 'preferences', 'addons',
+          'notes', 'whatsappUrl', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ref', 'packageId', 'packageTitle', 'duration', 'stayTier',
+          'departureDate', 'boardingCity', 'travelersText', 'estimatedTotal',
+          'travelerName', 'phone', 'email', 'city', 'preferences', 'addons',
+          'notes', 'whatsappUrl', 'status', 'createdAt'
+        ])
+        && isValidRequiredString(data.ref, 10, 20)
+        && data.ref.matches('^TRV-\\d{4}-\\d{4}$')
+        && isValidRequiredString(data.packageId, 1, 64)
+        && data.packageId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidRequiredString(data.packageTitle, 1, 140)
+        && isValidRequiredString(data.duration, 1, 32)
+        && isValidRequiredString(data.stayTier, 1, 64)
+        && isValidRequiredString(data.departureDate, 1, 32)
+        && isValidRequiredString(data.boardingCity, 1, 80)
+        && isValidRequiredString(data.travelersText, 1, 100)
+        && data.estimatedTotal is number
+        && data.estimatedTotal >= 0
+        && data.estimatedTotal <= 50000000
+        && isValidRequiredString(data.travelerName, 1, 100)
+        && isValidRequiredString(data.phone, 6, 25)
+        && isValidEmail(data.email)
+        && isValidOptionalString(data.city, 100)
+        && isValidStringArray(data.preferences, 10)
+        && isValidStringArray(data.addons, 10)
+        && isValidOptionalString(data.notes, 1000)
+        && isValidRequiredString(data.whatsappUrl, 15, 2000)
+        && data.whatsappUrl.matches('^https://wa\\.me/.*')
+        && data.status == 'new'
+        && data.createdAt == request.time;
+    }
+
+    function isValidBookingUpdate(data) {
+      return data.keys().hasAll([
+          'ref', 'packageId', 'packageTitle', 'duration', 'stayTier',
+          'departureDate', 'boardingCity', 'travelersText', 'estimatedTotal',
+          'travelerName', 'phone', 'email', 'city', 'preferences', 'addons',
+          'notes', 'whatsappUrl', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ref', 'packageId', 'packageTitle', 'duration', 'stayTier',
+          'departureDate', 'boardingCity', 'travelersText', 'estimatedTotal',
+          'travelerName', 'phone', 'email', 'city', 'preferences', 'addons',
+          'notes', 'whatsappUrl', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidStatus(data.status)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidEnquiryCreate(data) {
+      return data.keys().hasAll([
+          'source', 'name', 'city', 'email', 'phone', 'destination',
+          'vacationType', 'travelDate', 'travelers', 'hotelTier',
+          'estimatedBudget', 'whatsappUrl', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'source', 'name', 'city', 'email', 'phone', 'destination',
+          'vacationType', 'travelDate', 'travelers', 'hotelTier',
+          'estimatedBudget', 'whatsappUrl', 'status', 'createdAt'
+        ])
+        && data.source in ['home-enquiry', 'custom-wizard']
+        && isValidOptionalString(data.name, 100)
+        && isValidOptionalString(data.city, 100)
+        && isValidOptionalString(data.email, 120)
+        && isValidOptionalString(data.phone, 25)
+        && isValidRequiredString(data.destination, 1, 140)
+        && isValidRequiredString(data.vacationType, 1, 80)
+        && isValidOptionalString(data.travelDate, 32)
+        && data.travelers is number
+        && data.travelers >= 1
+        && data.travelers <= 200
+        && isValidOptionalString(data.hotelTier, 64)
+        && isValidOptionalString(data.estimatedBudget, 80)
+        && isValidRequiredString(data.whatsappUrl, 15, 2000)
+        && data.whatsappUrl.matches('^https://wa\\.me/.*')
+        && data.status == 'new'
+        && data.createdAt == request.time;
+    }
+
+    function isValidEnquiryUpdate(data) {
+      return data.keys().hasAll([
+          'source', 'name', 'city', 'email', 'phone', 'destination',
+          'vacationType', 'travelDate', 'travelers', 'hotelTier',
+          'estimatedBudget', 'whatsappUrl', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'source', 'name', 'city', 'email', 'phone', 'destination',
+          'vacationType', 'travelDate', 'travelers', 'hotelTier',
+          'estimatedBudget', 'whatsappUrl', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidStatus(data.status)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidNewsletterCreate(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'createdAt'])
+        && isValidEmail(data.email)
+        && data.createdAt == request.time;
+    }
+
+    // Bookings: public create (form submission), admin-only read/list/update/delete
+    match /bookings/{bookingId} {
+      allow create: if isValidId(bookingId) && isValidBookingCreate(incoming());
+      allow get: if isValidId(bookingId) && isAdmin();
+      allow list: if isAdmin();
+      allow update: if isAdmin()
+        && isValidId(bookingId)
+        && isValidBookingUpdate(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    // Enquiries: public create (Home enquiry & Custom Trip Wizard), admin-only read/list/update/delete
+    match /enquiries/{enquiryId} {
+      allow create: if isValidId(enquiryId) && isValidEnquiryCreate(incoming());
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow update: if isAdmin()
+        && isValidId(enquiryId)
+        && isValidEnquiryUpdate(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // Newsletter: public subscribe, admin-only read/list/delete
+    match /newsletter/{subscriberId} {
+      allow create: if isValidId(subscriberId) && isValidNewsletterCreate(incoming());
+      allow get: if isValidId(subscriberId) && isAdmin();
+      allow list: if isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(subscriberId) && isAdmin();
+    }
+
+    // Admins: read-own only, no client writes (managed in Firebase Console)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

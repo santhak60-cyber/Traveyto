@@ -1,0 +1,299 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "A customer tour package booking request submitted from the Booking & Checkout page.",
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 20,
+          "pattern": "^TRV-\\d{4}-\\d{4}$",
+          "description": "Human-readable booking reference code."
+        },
+        "packageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifier of the selected tour package."
+        },
+        "packageTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Package title with selected stay tier."
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Package duration label."
+        },
+        "stayTier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Selected hotel tier label."
+        },
+        "departureDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Preferred departure date."
+        },
+        "boardingCity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Boarding or pickup city."
+        },
+        "travelersText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Summary of adults, couples, and children."
+        },
+        "estimatedTotal": {
+          "type": "number",
+          "description": "Estimated base total in INR."
+        },
+        "travelerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Lead traveler full name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 25,
+          "description": "Lead traveler WhatsApp or phone number."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+          "description": "Lead traveler email address."
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Lead traveler home city."
+        },
+        "preferences": {
+          "type": "array",
+          "description": "Up to 10 selected travel preferences."
+        },
+        "addons": {
+          "type": "array",
+          "description": "Up to 10 selected optional add-ons."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional custom requests from the traveler."
+        },
+        "whatsappUrl": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 2000,
+          "pattern": "^https://wa\\.me/",
+          "description": "Pre-filled WhatsApp enquiry link."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "confirmed", "archived"],
+          "description": "Workflow status of the booking request."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the booking request was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the booking request was last updated."
+        }
+      },
+      "required": [
+        "ref",
+        "packageId",
+        "packageTitle",
+        "duration",
+        "stayTier",
+        "departureDate",
+        "boardingCity",
+        "travelersText",
+        "estimatedTotal",
+        "travelerName",
+        "phone",
+        "email",
+        "city",
+        "preferences",
+        "addons",
+        "notes",
+        "whatsappUrl",
+        "status",
+        "createdAt"
+      ]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "A quick trip enquiry submitted from the Home page form or the Holidays Custom Trip Builder wizard.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": ["home-enquiry", "custom-wizard"],
+          "description": "Page/form where the enquiry originated."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Traveler name."
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "City of residence."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Traveler email address (optional for custom wizard)."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 25,
+          "description": "Traveler WhatsApp or phone number."
+        },
+        "destination": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Selected tour or destination."
+        },
+        "vacationType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Trip vibe or vacation type."
+        },
+        "travelDate": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Preferred travel date."
+        },
+        "travelers": {
+          "type": "number",
+          "description": "Requested number of travelers."
+        },
+        "hotelTier": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Selected hotel tier."
+        },
+        "estimatedBudget": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Estimated per-person budget range."
+        },
+        "whatsappUrl": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 2000,
+          "pattern": "^https://wa\\.me/",
+          "description": "Pre-filled WhatsApp enquiry link."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "confirmed", "archived"],
+          "description": "Workflow status of the enquiry."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the enquiry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the enquiry was last updated."
+        }
+      },
+      "required": [
+        "source",
+        "name",
+        "city",
+        "email",
+        "phone",
+        "destination",
+        "vacationType",
+        "travelDate",
+        "travelers",
+        "hotelTier",
+        "estimatedBudget",
+        "whatsappUrl",
+        "status",
+        "createdAt"
+      ]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "An email subscriber opting into Friday weekend deals.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+          "description": "Subscriber email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user subscribed."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted admin allowlist document managed via Firebase Console.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Granted admin role."
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Publicly creatable, admin-only readable/mutable booking requests containing traveler PII."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Publicly creatable, admin-only readable/mutable quick enquiries and custom wizard estimates."
+    },
+    "/newsletter/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Publicly creatable, admin-only readable/deletable newsletter email subscriptions."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Server/Console-managed admin role records; clients may only read their own document."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Traveyto — Curated Domestic Journeys & Divine Moments",
+  "description": "Curated domestic and spiritual tour packages across India, custom trip estimator, travel reels, and WhatsApp-connected booking checkout from Traveyto in Nagpur.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

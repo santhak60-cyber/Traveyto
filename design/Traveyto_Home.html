@@ -1,0 +1,1409 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traveyto — Curated Domestic Journeys &amp; Divine Moments</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d2936f28b3e0fc70===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#FAF8F5',
+        'temple-teal': '#123740',
+        'marigold-saffron': '#E67E22',
+        'crisp-charcoal': '#1F2937',
+        'accent': '#E67E22',
+        'on-accent': '#1F2937',
+        'whatsapp': '#1E8E3E',
+        'on-whatsapp': '#101010',
+        'light-primary': '#123740',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D9F6FF',
+        'light-on-primary-container': '#0F353E',
+        'light-secondary': '#944A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE4',
+        'light-on-secondary-container': '#4F2500',
+        'light-tertiary': '#492C14',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEDE3',
+        'light-on-tertiary-container': '#2E1502',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#FAF8F5',
+        'light-on-background': '#1F2937',
+        'light-surface': '#FAF8F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F2EC',
+        'light-surface-container': '#EFECE4',
+        'light-surface-container-high': '#E8E4DA',
+        'light-on-surface': '#1F2937',
+        'light-on-surface-variant': '#4B5563',
+        'light-outline': '#71787B',
+        'light-outline-variant': '#D6D1C7',
+        'light-scrim': '#000000',
+        'dark-primary': '#A8CCD8',
+        'dark-on-primary': '#0F353E',
+        'dark-primary-container': '#123740',
+        'dark-on-primary-container': '#D9F6FF',
+        'dark-secondary': '#FFB783',
+        'dark-on-secondary': '#4F2500',
+        'dark-secondary-container': '#713700',
+        'dark-on-secondary-container': '#FFDCC5',
+        'dark-background': '#131412',
+        'dark-on-background': '#E4E2DF',
+        'dark-surface': '#131412',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-on-surface': '#E4E2DF',
+        'dark-on-surface-variant': '#C1C8CA',
+        'dark-outline': '#8B9294',
+        'dark-outline-variant': '#41484A',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Playfair Display"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '280ms',
+        'surface-enter': '260ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-light-surface/95 border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <!-- Brand Logo -->
+        <a href="#top" class="flex items-center gap-3 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAXBGb9HZmmtyNv-xqcm0atB0oSfsC0G7E1YjZkA3G2AMqVdp4TwCSawe-fNzfvfsuBLb3gGxXYMFVpILXzkxTJdNuXC5TKvJi1phgtpwLeYJVScHJW98FrKx5EWGJZ0_06Ftps9yn-ZEurRAckF2QbOXMhMWUtfyh9Vhya9tkLYD0CcZ29PIiOvW8jx8BGZ72mCqJ_gSGjAaMTbUJSiFENRniGHjoSvOZWrCpqaSUYp6eNGqs4ScXpPr0" alt="Traveyto logo" class="w-12 h-12 rounded-full object-cover shrink-0 bg-light-surface-container-lowest" data-stitch-original-src="063acdd0cd153160===../../uploads/image-39e76e.png">
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-light-primary leading-none" data-design-text-token="title-lg">Traveyto</span>
+            <span class="font-label text-label-sm text-light-secondary tracking-wide" data-design-text-token="label-sm">Divine Moments</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-7">
+          <a href="../tour-package-catalog/TourPackageCatalog.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Tour Packages</a>
+          <a href="#popular-categories" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Divine &amp; Honeymoon</a>
+          <a href="#trending-tours" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Group Tours</a>
+          <a href="#testimonials" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Testimonials</a>
+          <a href="#enquiry-section" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Contact</a>
+        </nav>
+
+        <!-- Primary CTA + Mobile Menu Trigger -->
+        <div class="flex items-center gap-3">
+          <a href="https://wa.me/916369096589?text=Namaste%20Traveyto!%20I%20would%20like%20to%20book%20a%20domestic%20tour%20package." target="_blank" rel="noopener noreferrer" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-accent text-on-accent font-label text-label-lg hover:opacity-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+            <span data-design-text-token="label-lg">Book on WhatsApp</span>
+          </a>
+
+          <button id="mobile-menu-open" type="button" aria-label="Open navigation menu" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Full-Bleed Editorial Hero Banner (GT Holidays Style) -->
+      <section class="relative min-h-[540px] lg:min-h-[600px] flex items-center bg-light-primary overflow-hidden">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAxj1uvBVbA3C6PyeLzze8Yrv_HUfU-vACbxJ3P81mlrNvXb_t85ypka9VXRYRWUjRleKieOS49fvXxU5J44VmSI73RU3hMidZwUjUjAq_wnmLvaNVD2mGHdM4ya3UWcnPtQo2RvKKkyV4GCexNrOCBXYxOjJQAmBF4jwmlWRLjdL-HKJyST85zXyjsai4MYnlEOtLshqxQnn0WYCKyf35Hc0LYDbWatqD1Jrs2QsFhtNx89ctoXNZoE5RvVlj-Pw" alt="Solo female traveler trekking along a scenic Himalayan mountain ridge at golden hour" class="absolute inset-0 w-full h-full object-cover brightness-110" data-stitch-original-src="8ef927d7be04d0da===../../images/hero_solo_female_trek.jpg">
+        <div class="absolute inset-0 bg-gradient-to-r from-light-scrim/90 via-light-scrim/75 lg:via-light-scrim/35 to-light-scrim/55 lg:to-transparent"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 w-full">
+          <div class="max-w-2xl flex flex-col gap-5">
+            <span class="inline-flex self-start items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-scrim/65 border border-light-on-primary/25 text-light-on-primary font-label text-label-sm tracking-wider uppercase" data-design-text-token="label-sm">
+              Extraordinary · Divine · Handcrafted
+            </span>
+
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-primary text-balance leading-tight" data-design-text-token="display-lg">
+              The Real Voyage of Discovery Across India
+            </h1>
+
+            <p class="font-body text-body-lg text-light-on-primary text-pretty max-w-xl" data-design-text-token="body-lg">
+              Discover spiritual circuits, Himalayan Volvo getaways, heritage walks, and college group expeditions with Traveyto — your trusted domestic travel partner from Nagpur.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a href="../tour-package-catalog/TourPackageCatalog.html" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-accent text-on-accent font-label text-label-lg hover:opacity-95 transition-opacity">
+                <span data-design-text-token="label-lg">Explore All Packages</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+              <a href="#enquiry-section" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-lg hover:bg-light-surface-container-low transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">support_agent</span>
+                <span data-design-text-token="label-lg">Plan Custom Trip</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Floating Interactive Multi-Mode Search Widget -->
+          <div class="mt-8 bg-light-surface-container-lowest/95 backdrop-blur-md rounded-xl p-4 sm:p-6 shadow-xl border border-light-outline-variant">
+            <div class="flex flex-wrap items-center gap-2 pb-4 border-b border-light-outline-variant" role="tablist" aria-label="Trip mode filter">
+              <button type="button" data-hero-tab="all" aria-selected="true" class="hero-tab px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm transition-colors">All Packages</button>
+              <button type="button" data-hero-tab="himalayas" aria-selected="false" class="hero-tab px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors">Himalayas &amp; Snow</button>
+              <button type="button" data-hero-tab="spiritual" aria-selected="false" class="hero-tab px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors">Divine &amp; Spiritual</button>
+              <button type="button" data-hero-tab="coast" aria-selected="false" class="hero-tab px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors">Honeymoon &amp; Coast</button>
+              <button type="button" data-hero-tab="group" aria-selected="false" class="hero-tab px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors">College &amp; Group</button>
+            </div>
+
+            <form id="hero-search-form" class="pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+              <label class="lg:col-span-4 flex flex-col gap-1.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Destination</span>
+                <select id="search-destination" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="all">All Destinations</option>
+                  <option value="manali">Kullu–Manali</option>
+                  <option value="kashmir">Kashmir</option>
+                  <option value="south">South India Temples</option>
+                  <option value="goa">Goa</option>
+                  <option value="kashi">Kashi &amp; Ayodhya</option>
+                  <option value="jaipur">Jaipur &amp; Agra</option>
+                </select>
+              </label>
+
+              <label class="lg:col-span-3 flex flex-col gap-1.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Departure City</span>
+                <select id="search-departure" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="Nagpur">Nagpur</option>
+                  <option value="Pune">Pune</option>
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Delhi">Delhi</option>
+                  <option value="Bengaluru">Bengaluru</option>
+                  <option value="Chennai">Chennai</option>
+                  <option value="Hyderabad">Hyderabad</option>
+                </select>
+              </label>
+
+              <label class="lg:col-span-3 flex flex-col gap-1.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Travel Month</span>
+                <select id="search-month" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="Jan 2027">Jan 2027</option>
+                  <option value="Feb 2027">Feb 2027</option>
+                  <option value="Mar 2027">Mar 2027</option>
+                  <option value="Apr 2027">Apr 2027</option>
+                </select>
+              </label>
+
+              <div class="lg:col-span-2">
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-accent text-on-accent font-label text-label-lg hover:opacity-95 transition-opacity">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+                  <span data-design-text-token="label-lg">Explore Tours</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Popular Packages Category Strip (GT Holidays 5-Card Showcase) -->
+      <section id="popular-categories" class="py-section-sm lg:py-16 bg-light-surface">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="font-label text-label-sm text-light-secondary uppercase tracking-wider" data-design-text-token="label-sm">Explore By Interest</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-1" data-design-text-token="headline-lg">
+                Popular Packages
+              </h2>
+            </div>
+            <a href="../tour-package-catalog/TourPackageCatalog.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary hover:underline">
+              <span data-design-text-token="label-lg">View Full Catalog</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-stretch">
+            <!-- Category 1 -->
+            <a href="../tour-package-catalog/TourPackageCatalog.html?category=all" class="group relative rounded-xl overflow-hidden aspect-[4/5] bg-light-surface-container flex items-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBnN1JeWOAqPMcb6QUiqNku1fYOR2tv_S3a2UQzzgbfMWZ7J4qytbAuYegyldhH0Cy1XZG9HlgOnTzhC-b7MbH-5S2ujIb5b2NOVUXSNrL_IVnfg5WJKzWlsmM5kCuhvu2aaeLpqCmjAI7_-RMCa6oMZVw2XZzET9cc7gKU5alcMWDuVk-ZaD6BEvyLuiWY4KW_aUBTK_fuCHGJuMiNocHmhAJ2JS8tPtODad1gmoIBY2jR7JV8EWST3QSGThk" alt="India Heritage Tour Packages" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-stitch-original-src="136bc22e6139d01d===../../images/pkg_jaipur_heritage.jpg">
+              <div class="absolute inset-0 bg-gradient-to-t from-light-scrim/85 via-light-scrim/25 to-transparent"></div>
+              <div class="relative z-10 p-4 flex flex-col gap-1">
+                <span class="self-start px-2.5 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm tabular-nums" data-design-text-token="label-sm">9 Tours</span>
+                <h3 class="font-headline text-title-md text-light-on-primary" data-design-text-token="title-md">India Tour Packages</h3>
+              </div>
+            </a>
+
+            <!-- Category 2 -->
+            <a href="../tour-package-catalog/TourPackageCatalog.html?category=spiritual" class="group relative rounded-xl overflow-hidden aspect-[4/5] bg-light-surface-container flex items-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDU8iOiPe7nrmj1hmpYvW_mzhCPVlJy0izi89BMU8YyQAGUOikeQ1owPQPwYl8YEAwo1baYyF40-EaUN2v8Yw6lxkH0upa37w-HkLua8L0qUKF9ZJ-x7rQzMjfEXJ5anlfVGmx7a7_pxqX3qM4j5iNMjw_iO9xTN9p9EnNDn5173dREDpiZcWfx0kllDRTN4dem50SFyftdQJonA7J-hPhQn9FlzWbYgU-_OLsnEk8VRKOic-h7TJioeEU" alt="Spiritual and Divine Circuit Packages" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-stitch-original-src="7629e18327842852===../../images/pkg_south_temple.jpg">
+              <div class="absolute inset-0 bg-gradient-to-t from-light-scrim/85 via-light-scrim/25 to-transparent"></div>
+              <div class="relative z-10 p-4 flex flex-col gap-1">
+                <span class="self-start px-2.5 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4 Tours</span>
+                <h3 class="font-headline text-title-md text-light-on-primary" data-design-text-token="title-md">Spiritual Circuits</h3>
+              </div>
+            </a>
+
+            <!-- Category 3 -->
+            <a href="../tour-package-catalog/TourPackageCatalog.html?category=honeymoon" class="group relative rounded-xl overflow-hidden aspect-[4/5] bg-light-surface-container flex items-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD4KVEmrKX_7c2YJQ4PHIaArbje_XKEn45TigWXUWWaA_uhiT96RYXz790v-7pe6m91Ey88zRLUMYs8TbTQ6gJqHABN_OiV2ZOVeVwdc4Cuws0KPvCGg6QH55uwWzE-fh5j4x_PRDU-iYCQ_8GxgvtvTstqw2FHDgYDlO1bTlqy1sPwqS5M2FaB0OAEg_FPgsvN5RhgeSEGpo3rsOxba-u4fum7ka-0Ka4-Kfe9DZM9GR5YOFCqKiKU" alt="Honeymoon and Hill Station Packages" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-stitch-original-src="d180ed7e5da3546a===../../images/pkg_kashmir_dal.jpg">
+              <div class="absolute inset-0 bg-gradient-to-t from-light-scrim/85 via-light-scrim/25 to-transparent"></div>
+              <div class="relative z-10 p-4 flex flex-col gap-1">
+                <span class="self-start px-2.5 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm tabular-nums" data-design-text-token="label-sm">6 Tours</span>
+                <h3 class="font-headline text-title-md text-light-on-primary" data-design-text-token="title-md">Honeymoon Packages</h3>
+              </div>
+            </a>
+
+            <!-- Category 4 -->
+            <a href="../tour-package-catalog/TourPackageCatalog.html?category=group" class="group relative rounded-xl overflow-hidden aspect-[4/5] bg-light-surface-container flex items-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrACv4k6dWpp0nU5hvVuGCfbt5ES_vj8QoJ8iV8RbOnSlxit57oqGtQsKWKUlvyD7e_IJzGp6co5rftebSJkqrq9xP0lO4FlKvRutRYu9M6YPiy0RADNdnzegXbzvYyv1EMEDMGLVzihd1EYHjueiaWf63qVObKFjYOJfVmMtlOgoUTh8zkNEXE-bciGzaOIHzH4D640hY5AHPpbPZ5IPKurvc2ZfLMwmOpK9mqjVO2frihUXb2mYXxW5zQ" alt="Family and Group Departure Packages" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-stitch-original-src="37a917682ac64238===../../images/pkg_family_group.jpg">
+              <div class="absolute inset-0 bg-gradient-to-t from-light-scrim/85 via-light-scrim/25 to-transparent"></div>
+              <div class="relative z-10 p-4 flex flex-col gap-1">
+                <span class="self-start px-2.5 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm tabular-nums" data-design-text-token="label-sm">8 Tours</span>
+                <h3 class="font-headline text-title-md text-light-on-primary" data-design-text-token="title-md">Group Departures</h3>
+              </div>
+            </a>
+
+            <!-- Category 5 -->
+            <a href="../tour-package-catalog/TourPackageCatalog.html?category=educational" class="group relative rounded-xl overflow-hidden aspect-[4/5] bg-light-surface-container flex items-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCycbAU4-So0rIiSJ4_-yXER0SF2qGIQ_G9TVkyDftK2mYKfTUfbUCOjhhROqDha7yLOzQU6Fb-ALBGLrQZNlgefCPVVx3G29-lI2HgHr9CooyG8X9nnbwqsBqrYutPkugF0GLIJSk3oZUedag7UucHObmLz17QbMVTO-Ho01Q1F2ZAI3xusKu6ePajeHc1OFT35ERD3WYE9XI_cjxKSQMGLTqSDY2I_Jt1P5cEfaP6E2j8kdTY_HgvUQ" alt="College and Educational Tour Packages" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-stitch-original-src="a5fd7fd70303834f===../../images/ig_college_trek.jpg">
+              <div class="absolute inset-0 bg-gradient-to-t from-light-scrim/85 via-light-scrim/25 to-transparent"></div>
+              <div class="relative z-10 p-4 flex flex-col gap-1">
+                <span class="self-start px-2.5 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm tabular-nums" data-design-text-token="label-sm">5 Tours</span>
+                <h3 class="font-headline text-title-md text-light-on-primary" data-design-text-token="title-md">Educational Tours</h3>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3-Column Trust & Value Pillars (GT Holidays Style) -->
+      <section class="bg-light-surface-container-low border-y border-light-outline-variant py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 flex items-start gap-4">
+              <span class="w-12 h-12 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">explore</span>
+              </span>
+              <div>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">100+ Domestic Circuits</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant mt-1 text-pretty" data-design-text-token="body-sm">
+                  Carefully planned itineraries covering Kashmir, Manali, Kashi, South India temples, Rajasthan, and Goa.
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 flex items-start gap-4">
+              <span class="w-12 h-12 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">hotel_class</span>
+              </span>
+              <div>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Handcrafted Experiences</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant mt-1 text-pretty" data-design-text-token="body-sm">
+                  Every journey is tailored to your group’s pace—from senior-friendly darshan to college adventure treks.
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 flex items-start gap-4">
+              <span class="w-12 h-12 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">groups</span>
+              </span>
+              <div>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Happy Families &amp; Colleges</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant mt-1 text-pretty" data-design-text-token="body-sm">
+                  Verified AC Volvo coaches, clean stays, satvik dining options, and 24/7 trip desk support.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Welcome to Traveyto Brand Story -->
+      <section class="py-section-sm lg:py-16 bg-light-surface">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 flex flex-col gap-4">
+              <span class="font-label text-label-sm text-light-secondary uppercase tracking-wider" data-design-text-token="label-sm">Your Trusted Domestic Travel Partner</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
+                Welcome to Traveyto — Divine Moments
+              </h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Based in Nagpur, Traveyto specializes in spiritual yatras, cultural heritage circuits, Himalayan honeymoon Volvo packages, and educational college excursions across India. Whether you are planning a sacred family pilgrimage to Kashi and Ayodhya or a high-energy campus trip to Manali and Goa, our team handles every hotel, transfer, and darshan detail end-to-end.
+              </p>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <a href="../tour-package-catalog/TourPackageCatalog.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-95 transition-opacity">
+                  <span data-design-text-token="label-lg">Browse Tour Catalog</span>
+                </a>
+                <a href="../booking-checkout/BookingCheckout.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-light-primary text-light-primary bg-light-surface-container-lowest font-label text-label-lg hover:bg-light-surface-container-low transition-colors">
+                  <span data-design-text-token="label-lg">Request Custom Quote</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 grid grid-cols-2 items-center gap-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDXjhABYH1b3wzl_YChg8EiRXNR-6ybIxnGZQAk1bqZAPZiNhbcwotB4bEnlbmUmvJViIlEjX0c4Def6r5iDqFRU1MkAtjk92cFIgnIuuDpEw2kP6JU3BlKEhLd2xCiXmlyBvv9QDNS0idIREIZyO5jFxj-tzjuPVINzgYJATwxIQ5Pg1Ysxv4ha0Oxod01fLxeWdZicn-INxCM1COi160G175ilTy9fz9Qx_nyMBV-MZ74PNVVvvwL-tM" alt="Evening Ganga Aarti in Varanasi" class="rounded-xl w-full h-56 object-cover" data-stitch-original-src="74f3fd298a0e3d81===../../images/ig_varanasi_aarti.jpg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCls-6M-WPrGpEzL3T4bx7DFPbJfaxYNRSYOI-HBY8-ff7IzDBOqAm3aObUn8mZZl8Mas-gCEAQM7xX9QsUXySX_wTCwseRAZgfZAzHt8HPrUwz46OaUiJaUM8SIOW8XLcvyXIUbDtnRxYBohuRiu_GhL4i_L6TjXHitHIO4yFjTefWqh7dFoXYUPKjjSWQOOgmsR0Hge1-gcVwnjFOh5OfqT8aHCmVAKTHKfTUfqVGkCP87CWDWhyQNJWHDrU" alt="Serene Alleppey backwaters in Kerala" class="rounded-xl w-full h-56 object-cover mt-6" data-stitch-original-src="9c564f46ce149ab3===../../images/ig_kerala_backwaters.jpg">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trending Domestic Tours (GT Holidays Card Grid + Interactive Filter & Sort) -->
+      <section id="trending-tours" class="py-section-sm lg:py-16 bg-light-surface-container-low border-y border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <span class="font-label text-label-sm text-light-secondary uppercase tracking-wider" data-design-text-token="label-sm">Most Requested Itineraries</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-1" data-design-text-token="headline-lg">
+                Trending Domestic Tours
+              </h2>
+              <p id="gt-results-summary" class="font-body text-body-sm text-light-on-surface-variant mt-1" data-design-text-token="body-sm">
+                Showing 6 verified itineraries · Departing from Nagpur
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" id="gt-reset-filters" hidden class="px-3.5 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-sm hover:bg-light-surface-container transition-colors">
+                Reset Filters
+              </button>
+              <label class="inline-flex items-center gap-2">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Sort by:</span>
+                <select id="gt-sort-select" class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="popular">Popular</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="duration">Duration: Short to Long</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Interactive Filter Pills -->
+          <div class="flex flex-wrap items-center gap-2 mb-8" role="tablist" aria-label="Filter trending tours">
+            <button type="button" data-gt-filter="all" aria-selected="true" class="gt-filter-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm transition-colors">All Tours</button>
+            <button type="button" data-gt-filter="himalayas" aria-selected="false" class="gt-filter-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors">Himalayas &amp; Snow</button>
+            <button type="button" data-gt-filter="spiritual" aria-selected="false" class="gt-filter-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors">Divine &amp; Spiritual</button>
+            <button type="button" data-gt-filter="coast" aria-selected="false" class="gt-filter-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors">Honeymoon &amp; Coast</button>
+            <button type="button" data-gt-filter="group" aria-selected="false" class="gt-filter-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors">College &amp; Group</button>
+          </div>
+
+          <div id="gt-tours-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+            <!-- Card 1 -->
+            <article data-pkg-id="manali" data-gt-cat="himalayas group" data-price="11999" data-days="6" data-order="1" class="gt-tour-card bg-light-surface-container-lowest border border-light-outline-variant rounded-xl overflow-hidden flex flex-col">
+              <div class="relative aspect-[16/10] bg-light-surface-container overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkJxMbWqep_U4V-mYbwTIKzQ7ejK_51uC9EOZ7y-aKL4Kej-WqUDOAXKSQyuFGUH8PhBJVAsXc63mkeqcdyGpVLjVbVv386kgNrnkwz6tuvISzngDoLaZoxUG9mOfpsA7EkSBLlW_4hpBVwCO0BahSUjuWy3OIvofKUBa2eCrQ5xVYLYxcOxL4WmTxFw69zSG8mcUvQShy6NdgiRyoMPT0aPv-iZUexHXMHfYlXJ7QC-oGurnZQEEfLak" alt="Kullu Manali snowy peaks" class="w-full h-full object-cover" data-stitch-original-src="5edf66cb0c2447c6===../../images/pkg_hill_station.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-accent text-on-accent font-label text-label-sm" data-design-text-token="label-sm">Best Seller</span>
+                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-light-scrim/80 text-light-on-primary font-label text-label-sm tabular-nums" data-design-text-token="label-sm">5N / 6D</span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-secondary">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+                    <span data-design-text-token="label-sm">Himachal Pradesh</span>
+                  </span>
+                  <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Starts from ₹11,999</span>
+                </div>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Kullu–Manali Volvo Tour</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">AC Volvo from Delhi · Solang Valley · Breakfast &amp; Dinner</p>
+                <div class="mt-auto pt-3 border-t border-light-outline-variant grid grid-cols-2 gap-2">
+                  <button type="button" data-open-itinerary="manali" class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-95 transition-opacity">
+                    <span data-design-text-token="label-sm">View Itinerary</span>
+                  </button>
+                  <a href="../booking-checkout/BookingCheckout.html?package=manali" class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-accent text-on-accent font-label text-label-sm hover:opacity-95 transition-opacity">
+                    <span data-design-text-token="label-sm">Enquire Now</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article data-pkg-id="kashmir" data-gt-cat="himalayas coast" data-price="18999" data-days="5" data-order="2" class="gt-tour-card bg-light-surface-container-lowest border border-light-outline-variant rounded-xl overflow-hidden flex flex-col">
+              <div class="relative aspect-[16/10] bg-light-surface-container overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrD4KVEmrKX_7c2YJQ4PHIaArbje_XKEn45TigWXUWWaA_uhiT96RYXz790v-7pe6m91Ey88zRLUMYs8TbTQ6gJqHABN_OiV2ZOVeVwdc4Cuws0KPvCGg6QH55uwWzE-fh5j4x_PRDU-iYCQ_8GxgvtvTstqw2FHDgYDlO1bTlqy1sPwqS5M2FaB0OAEg_FPgsvN5RhgeSEGpo3rsOxba-u4fum7ka-0Ka4-Kfe9DZM9GR5YOFCqKiKU" alt="Dal Lake Shikara in Kashmir" class="w-full h-full object-cover" data-stitch-original-src="d180ed7e5da3546a===../../images/pkg_kashmir_dal.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-primary font-label text-label-sm" data-design-text-token="label-sm">Honeymoon Pick</span>
+                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-light-scrim/80 text-light-on-primary font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4N / 5D</span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-secondary">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+                    <span data-design-text-token="label-sm">Srinagar · Gulmarg</span>
+                  </span>
+                  <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Starts from ₹18,999</span>
+                </div>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Kashmir Paradise Tour</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Dal Lake Houseboat · Shikara Ride · Gondola Transfers</p>
+                <div class="mt-auto pt-3 border-t border-light-outline-variant grid grid-cols-2 gap-2">
+                  <button type="button" data-open-itinerary="kashmir" class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-95 transition-opacity">
+                    <span data-design-text-token="label-sm">View Itinerary</span>
+                  </button>
+                  <a href="../booking-checkout/BookingCheckout.html?package=kashmir" class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-accent text-on-accent font-label text-label-sm hover:opacity-95 transition-opacity">
+                    <span data-design-text-token="label-sm">Enquire Now</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article data-pkg-id="south" data-gt-cat="spiritual" data-price="14499" data-days="5" data-order="3" class="gt-tour-card bg-light-surface-container-lowest border border-light-outline-variant rounded-xl overflow-hidden flex flex-col">
+              <div class="relative aspect-[16/10] bg-light-surface-container overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDU8iOiPe7nrmj1hmpYvW_mzhCPVlJy0izi89BMU8YyQAGUOikeQ1owPQPwYl8YEAwo1baYyF40-EaUN2v8Yw6lxkH0upa37w-HkLua8L0qUKF9ZJ-x7rQzMjfEXJ5anlfVGmx7a7_pxqX3qM4j5iNMjw_iO9xTN9p9EnNDn5173dREDpiZcWfx0kllDRTN4dem50SFyftdQJonA7J-hPhQn9FlzWbYgU-_OLsnEk8VRKOic-h7TJioeEU" alt="Madurai Rameshwaram temple gopuram" class="w-full h-full object-cover" data-stitch-original-src="7629e18327842852===../../images/pkg_south_temple.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm" data-design-text-token="label-sm">Divine Yatra</span>
+                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-light-scrim/80 text-light-on-primary font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4N / 5D</span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-secondary">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+                    <span data-design-text-token="label-sm">Madurai · Rameshwaram</span>
+                  </span>
+                  <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Starts from ₹14,499</span>
+                </div>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">South India Divine Circuit</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Senior-Friendly Darshan · Pure Satvik Meals · AC Coach</p>
+                <div class="mt-auto pt-3 border-t border-light-outline-variant grid grid-cols-2 gap-2">
+                  <button type="button" data-open-itinerary="south" class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-95 transition-opacity">
+                    <span data-design-text-token="label-sm">View Itinerary</span>
+                  </button>
+                  <a href="../booking-checkout/BookingCheckout.html?package=south" class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-accent text-on-accent font-label text-label-sm hover:opacity-95 transition-opacity">
+                    <span data-design-text-token="label-sm">Enquire Now</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 4 -->
+            <article data-pkg-id="goa" data-gt-cat="coast group" data-price="9999" data-days="4" data-order="4" class="gt-tour-card bg-light-surface-container-lowest border border-light-outline-variant rounded-xl overflow-hidden flex flex-col">
+              <div class="relative aspect-[16/10] bg-light-surface-container overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA559U_gNTtd0xyT-3yw_GZWxSBe365X17jdXhCBNJ7zyCRVRy9IKcz9LBOCIwo_KeU3o9CoZWk5nBRMNjD6cH5-b9BDwGvVG8rGNi5_4VomPUHCGnatzqPUZ42qHgMGPN5Xnspw6OJTAgwB5UskA6aCz7oSPU8upjSJfjinNeu1qEUBSfcZ_C7Svvvv1cq45i4c1OWmkfJdhhBNuNz1_y1SsRVOPU5hpluINaoMUfNCm7pyAKU" alt="Goa palm-lined coast" class="w-full h-full object-cover" data-stitch-original-src="5a76e28dedb2eca6===../../images/pkg_goa_coast.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-accent text-on-accent font-label text-label-sm" data-design-text-token="label-sm">Group Favorite</span>
+                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-light-scrim/80 text-light-on-primary font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3N / 4D</span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-secondary">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+                    <span data-design-text-token="label-sm">North &amp; South Goa</span>
+                  </span>
+                  <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Starts from ₹9,999</span>
+                </div>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Goa Coast &amp; Group Escape</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Beachside Resort · Mandovi Cruise · AC Transfers</p>
+                <div class="mt-auto pt-3 border-t border-light-outline-variant grid grid-cols-2 gap-2">
+                  <button type="button" data-open-itinerary="goa" class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-95 transition-opacity">
+                    <span data-design-text-token="label-sm">View Itinerary</span>
+                  </button>
+                  <a href="../booking-checkout/BookingCheckout.html?package=goa" class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-accent text-on-accent font-label text-label-sm hover:opacity-95 transition-opacity">
+                    <span data-design-text-token="label-sm">Enquire Now</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 5 -->
+            <article data-pkg-id="kashi" data-gt-cat="spiritual" data-price="14999" data-days="4" data-order="5" class="gt-tour-card bg-light-surface-container-lowest border border-light-outline-variant rounded-xl overflow-hidden flex flex-col">
+              <div class="relative aspect-[16/10] bg-light-surface-container overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDXjhABYH1b3wzl_YChg8EiRXNR-6ybIxnGZQAk1bqZAPZiNhbcwotB4bEnlbmUmvJViIlEjX0c4Def6r5iDqFRU1MkAtjk92cFIgnIuuDpEw2kP6JU3BlKEhLd2xCiXmlyBvv9QDNS0idIREIZyO5jFxj-tzjuPVINzgYJATwxIQ5Pg1Ysxv4ha0Oxod01fLxeWdZicn-INxCM1COi160G175ilTy9fz9Qx_nyMBV-MZ74PNVVvvwL-tM" alt="Evening Ganga Aarti in Varanasi" class="w-full h-full object-cover" data-stitch-original-src="74f3fd298a0e3d81===../../images/ig_varanasi_aarti.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm" data-design-text-token="label-sm">Sacred Yatra</span>
+                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-light-scrim/80 text-light-on-primary font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3N / 4D</span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-secondary">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+                    <span data-design-text-token="label-sm">Kashi · Ayodhya</span>
+                  </span>
+                  <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Starts from ₹14,999</span>
+                </div>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Kashi &amp; Ayodhya Yatra</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Ganga Aarti Boat · Ram Mandir Darshan · Satvik Meals</p>
+                <div class="mt-auto pt-3 border-t border-light-outline-variant grid grid-cols-2 gap-2">
+                  <button type="button" data-open-itinerary="kashi" class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-95 transition-opacity">
+                    <span data-design-text-token="label-sm">View Itinerary</span>
+                  </button>
+                  <a href="../booking-checkout/BookingCheckout.html?package=kashi" class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-accent text-on-accent font-label text-label-sm hover:opacity-95 transition-opacity">
+                    <span data-design-text-token="label-sm">Enquire Now</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 6 -->
+            <article data-pkg-id="jaipur" data-gt-cat="group" data-price="10499" data-days="4" data-order="6" class="gt-tour-card bg-light-surface-container-lowest border border-light-outline-variant rounded-xl overflow-hidden flex flex-col">
+              <div class="relative aspect-[16/10] bg-light-surface-container overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBnN1JeWOAqPMcb6QUiqNku1fYOR2tv_S3a2UQzzgbfMWZ7J4qytbAuYegyldhH0Cy1XZG9HlgOnTzhC-b7MbH-5S2ujIb5b2NOVUXSNrL_IVnfg5WJKzWlsmM5kCuhvu2aaeLpqCmjAI7_-RMCa6oMZVw2XZzET9cc7gKU5alcMWDuVk-ZaD6BEvyLuiWY4KW_aUBTK_fuCHGJuMiNocHmhAJ2JS8tPtODad1gmoIBY2jR7JV8EWST3QSGThk" alt="Jaipur Royal Heritage Tour" class="w-full h-full object-cover" data-stitch-original-src="136bc22e6139d01d===../../images/pkg_jaipur_heritage.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-primary font-label text-label-sm" data-design-text-token="label-sm">College / IV</span>
+                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-light-scrim/80 text-light-on-primary font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3N / 4D</span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-secondary">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+                    <span data-design-text-token="label-sm">Jaipur · Agra</span>
+                  </span>
+                  <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Starts from ₹10,499</span>
+                </div>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Jaipur Heritage Study Tour</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">AC Group Coach · Heritage Stay · All Meals Included</p>
+                <div class="mt-auto pt-3 border-t border-light-outline-variant grid grid-cols-2 gap-2">
+                  <button type="button" data-open-itinerary="jaipur" class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-95 transition-opacity">
+                    <span data-design-text-token="label-sm">View Itinerary</span>
+                  </button>
+                  <a href="../booking-checkout/BookingCheckout.html?package=jaipur" class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-accent text-on-accent font-label text-label-sm hover:opacity-95 transition-opacity">
+                    <span data-design-text-token="label-sm">Enquire Now</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Empty State -->
+          <div id="gt-packages-empty" hidden class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-10 text-center flex flex-col items-center gap-3 mt-4">
+            <span class="material-symbols-outlined text-[36px] text-light-secondary" aria-hidden="true">travel_explore</span>
+            <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">No matching packages for this filter</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant max-w-md" data-design-text-token="body-sm">Try selecting All Destinations or resetting your filters to view all 6 curated domestic tours.</p>
+            <button type="button" id="gt-empty-reset" class="mt-1 px-5 py-2.5 rounded-full bg-accent text-on-accent font-label text-label-lg">Show All Packages</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stay Connected + Book Your Dream Vacay Today! (GT Holidays Split Enquiry Section) -->
+      <section id="enquiry-section" class="py-section-sm lg:py-16 bg-light-primary text-light-on-primary">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <!-- Left: Stay Connected -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+              <span class="font-label text-label-sm text-light-secondary-container uppercase tracking-wider" data-design-text-token="label-sm">Stay Connected</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-primary text-balance" data-design-text-token="headline-lg">
+                Plan Your Next Domestic Journey With Us
+              </h2>
+              <p class="font-body text-body-md text-light-on-primary/85 text-pretty" data-design-text-token="body-md">
+                Share your destination, travel dates, and group size. Our Nagpur trip specialists will craft a personalized itinerary and send it straight to your WhatsApp.
+              </p>
+
+              <div class="flex flex-col gap-4 pt-2">
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-full bg-light-on-primary/10 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[22px] text-accent" aria-hidden="true">call</span>
+                  </span>
+                  <div>
+                    <span class="block font-label text-label-sm text-light-on-primary/70" data-design-text-token="label-sm">Phone &amp; WhatsApp</span>
+                    <a href="tel:+916369096589" class="font-title text-title-md text-light-on-primary tabular-nums hover:underline" data-design-text-token="title-md">+91 63690 96589</a>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-full bg-light-on-primary/10 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[22px] text-accent" aria-hidden="true">mail</span>
+                  </span>
+                  <div>
+                    <span class="block font-label text-label-sm text-light-on-primary/70" data-design-text-token="label-sm">Email Support</span>
+                    <a href="mailto:teamtraveyto@gmail.com" class="font-title text-title-md text-light-on-primary hover:underline" data-design-text-token="title-md">teamtraveyto@gmail.com</a>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3">
+                  <span class="w-11 h-11 rounded-full bg-light-on-primary/10 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[22px] text-accent" aria-hidden="true">location_on</span>
+                  </span>
+                  <div>
+                    <span class="block font-label text-label-sm text-light-on-primary/70" data-design-text-token="label-sm">Head Office</span>
+                    <span class="font-body text-body-md text-light-on-primary" data-design-text-token="body-md">17, Sant Mohan Baba Apartment, Gurudeo Nagar, Nagpur – 440024</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Book Your Dream Vacay Today Form -->
+            <div class="lg:col-span-7 bg-light-surface-container-lowest text-light-on-surface rounded-xl p-6 sm:p-8 shadow-lg">
+              <h3 class="font-headline text-headline-md text-light-on-surface mb-1" data-design-text-token="headline-md">
+                Book Your Dream Vacay Today!
+              </h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant mb-6" data-design-text-token="body-sm">
+                Fill in your details below to receive a custom itinerary on WhatsApp.
+              </p>
+
+              <form id="gt-enquiry-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Name *</span>
+                  <input id="gt-name" type="text" required placeholder="e.g., Aarav Sharma" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">City of Residence *</span>
+                  <input id="gt-city" type="text" required placeholder="e.g., Nagpur" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Email *</span>
+                  <input id="gt-email" type="email" required placeholder="name@gmail.com" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">WhatsApp / Phone *</span>
+                  <input id="gt-phone" type="tel" required placeholder="+91 98230 45120" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Travel Destination *</span>
+                  <select id="gt-destination" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                    <option value="Kullu–Manali Volvo Tour">Kullu–Manali Volvo Tour</option>
+                    <option value="Kashmir Paradise Tour">Kashmir Paradise Tour</option>
+                    <option value="South India Divine Circuit">South India Divine Circuit</option>
+                    <option value="Kashi, Prayagraj &amp; Ayodhya Yatra">Kashi, Prayagraj &amp; Ayodhya Yatra</option>
+                    <option value="Kerala Backwaters &amp; Munnar">Kerala Backwaters &amp; Munnar</option>
+                    <option value="Jaipur Heritage Tour">Jaipur Heritage Tour</option>
+                    <option value="Goa Group Escape">Goa Group Escape</option>
+                  </select>
+                </label>
+
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Date of Travel *</span>
+                  <input id="gt-date" type="date" value="2026-05-15" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">No. of People *</span>
+                  <input id="gt-people" type="number" min="1" value="2" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Vacation Type *</span>
+                  <select id="gt-type" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                    <option value="Family Trip">Family Trip</option>
+                    <option value="Honeymoon">Honeymoon</option>
+                    <option value="Spiritual Yatra">Spiritual Yatra</option>
+                    <option value="College / Friends Trip">College / Friends Trip</option>
+                  </select>
+                </label>
+
+                <div class="sm:col-span-2 pt-2 flex flex-col gap-3">
+                  <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-accent text-on-accent font-label text-label-lg hover:opacity-95 transition-opacity">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+                    <span data-design-text-token="label-lg">Submit &amp; Connect on WhatsApp</span>
+                  </button>
+                  <div id="gt-form-status" hidden role="status" class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Your custom trip enquiry is ready for WhatsApp.</p>
+                    <a id="gt-form-wa-link" href="https://wa.me/916369096589" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-whatsapp text-on-whatsapp font-label text-label-sm shrink-0 hover:opacity-95">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                      <span>Open WhatsApp Chat</span>
+                    </a>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Our Testimonials (GT Holidays Review Grid) -->
+      <section id="testimonials" class="py-section-sm lg:py-16 bg-light-surface">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="font-label text-label-sm text-light-secondary uppercase tracking-wider" data-design-text-token="label-sm">Traveler Stories · 4.9 ★ Verified Rating</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-1" data-design-text-token="headline-lg">
+              Our Testimonials
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-lg shrink-0" data-design-text-token="label-lg">PD</span>
+                  <div>
+                    <h3 class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Pranav Deshmukh</h3>
+                    <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Kullu–Manali Volvo · Nagpur</span>
+                  </div>
+                </div>
+                <span class="font-label text-label-sm text-light-secondary tabular-nums" data-design-text-token="label-sm">★★★★★</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                “Booked the Manali Luxury tier for our honeymoon through Traveyto. From Delhi Volvo boarding to Solang Valley and the candlelight dinner, every single transfer ran on time.”
+              </p>
+            </article>
+
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-label text-label-lg shrink-0" data-design-text-token="label-lg">SK</span>
+                  <div>
+                    <h3 class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Sunita Kulkarni</h3>
+                    <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Kashi &amp; Ayodhya Yatra · Pune</span>
+                  </div>
+                </div>
+                <span class="font-label text-label-sm text-light-secondary tabular-nums" data-design-text-token="label-sm">★★★★★</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                “Organized a 12-member family yatra with senior citizens. Traveyto arranged ground-floor rooms, pure satvik meals, and peaceful evening Ganga Aarti boat seating.”
+              </p>
+            </article>
+
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-lg shrink-0" data-design-text-token="label-lg">RV</span>
+                  <div>
+                    <h3 class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Rohan Verma</h3>
+                    <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Goa College Group · Nagpur</span>
+                  </div>
+                </div>
+                <span class="font-label text-label-sm text-light-secondary tabular-nums" data-design-text-token="label-sm">★★★★★</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                “Our 45-student college excursion to Goa was seamless. Great beachside stay, well-coordinated sightseeing, and quick support on WhatsApp throughout the trip.”
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Multi-Column Footer (GT Holidays Structure + Traveyto Details) -->
+    <footer class="bg-light-primary text-light-on-primary">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-light-on-primary/15">
+          <!-- Brand & Head Office -->
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAXBGb9HZmmtyNv-xqcm0atB0oSfsC0G7E1YjZkA3G2AMqVdp4TwCSawe-fNzfvfsuBLb3gGxXYMFVpILXzkxTJdNuXC5TKvJi1phgtpwLeYJVScHJW98FrKx5EWGJZ0_06Ftps9yn-ZEurRAckF2QbOXMhMWUtfyh9Vhya9tkLYD0CcZ29PIiOvW8jx8BGZ72mCqJ_gSGjAaMTbUJSiFENRniGHjoSvOZWrCpqaSUYp6eNGqs4ScXpPr0" alt="Traveyto logo" class="w-11 h-11 rounded-full object-cover shrink-0 bg-light-surface-container-lowest" data-stitch-original-src="063acdd0cd153160===../../uploads/image-39e76e.png">
+              <span class="font-headline text-title-lg text-light-on-primary" data-design-text-token="title-lg">Traveyto</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-primary/80" data-design-text-token="body-sm">
+              17, Sant Mohan Baba Apartment, Gurudeo Nagar, Nagpur – 440024, Maharashtra, India.
+            </p>
+          </div>
+
+          <!-- Popular Destinations -->
+          <div class="flex flex-col gap-3">
+            <h3 class="font-label text-label-lg text-light-on-primary" data-design-text-token="label-lg">India Destinations</h3>
+            <ul class="flex flex-col gap-2 font-body text-body-sm text-light-on-primary/80">
+              <li><a href="../tour-package-catalog/TourPackageCatalog.html" class="hover:text-light-on-primary">Kullu–Manali &amp; Shimla</a></li>
+              <li><a href="../tour-package-catalog/TourPackageCatalog.html" class="hover:text-light-on-primary">Kashmir &amp; Gulmarg</a></li>
+              <li><a href="../tour-package-catalog/TourPackageCatalog.html" class="hover:text-light-on-primary">Kerala Backwaters</a></li>
+              <li><a href="../tour-package-catalog/TourPackageCatalog.html" class="hover:text-light-on-primary">Jaipur &amp; Rajasthan</a></li>
+            </ul>
+          </div>
+
+          <!-- Spiritual & Group -->
+          <div class="flex flex-col gap-3">
+            <h3 class="font-label text-label-lg text-light-on-primary" data-design-text-token="label-lg">Yatras &amp; Groups</h3>
+            <ul class="flex flex-col gap-2 font-body text-body-sm text-light-on-primary/80">
+              <li><a href="../tour-package-catalog/TourPackageCatalog.html" class="hover:text-light-on-primary">Kashi &amp; Ayodhya Yatra</a></li>
+              <li><a href="../tour-package-catalog/TourPackageCatalog.html" class="hover:text-light-on-primary">South India Temple Circuit</a></li>
+              <li><a href="../tour-package-catalog/TourPackageCatalog.html" class="hover:text-light-on-primary">College &amp; Educational Tours</a></li>
+              <li><a href="../booking-checkout/BookingCheckout.html" class="hover:text-light-on-primary">Request Custom Quote</a></li>
+            </ul>
+          </div>
+
+          <!-- Call & Email Us -->
+          <div class="flex flex-col gap-3">
+            <h3 class="font-label text-label-lg text-light-on-primary" data-design-text-token="label-lg">Call &amp; Follow Us</h3>
+            <ul class="flex flex-col gap-2.5 font-body text-body-sm text-light-on-primary/85">
+              <li class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-accent shrink-0" aria-hidden="true">call</span>
+                <a href="tel:+916369096589" class="tabular-nums hover:underline">+91 63690 96589</a>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-accent shrink-0" aria-hidden="true">mail</span>
+                <a href="mailto:teamtraveyto@gmail.com" class="hover:underline">teamtraveyto@gmail.com</a>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-accent shrink-0" aria-hidden="true">photo_camera</span>
+                <a href="https://www.instagram.com/traveyto" target="_blank" rel="noopener noreferrer" class="hover:underline">Instagram: @traveyto</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-body text-body-sm text-light-on-primary/75">
+          <p data-design-text-token="body-sm">© 2026 Traveyto — Divine Moments. All rights reserved.</p>
+          <p data-design-text-token="body-sm">Curated Domestic Journeys Across India</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Floating WhatsApp Chat Button -->
+  <a href="https://wa.me/916369096589?text=Namaste%20Traveyto!%20I%20would%20like%20to%20plan%20a%20domestic%20tour." target="_blank" rel="noopener noreferrer" aria-label="Chat with Traveyto on WhatsApp" class="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-whatsapp text-on-whatsapp font-label text-label-lg shadow-lg hover:opacity-95 active:scale-[0.98] transition-transform">
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
+    <span class="hidden sm:inline" data-design-text-token="label-lg">Chat on WhatsApp</span>
+  </a>
+
+  <!-- Slide-Over Day-by-Day Itinerary Drawer -->
+  <div id="itinerary-drawer" hidden class="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="drawer-pkg-title">
+    <div id="drawer-backdrop" class="fixed inset-0 bg-light-scrim/50 backdrop-blur-sm"></div>
+    <div class="fixed inset-y-0 right-0 w-full max-w-2xl bg-light-surface-container-lowest shadow-2xl border-l border-light-outline-variant flex flex-col overflow-hidden">
+      <!-- Drawer Header -->
+      <div class="px-6 py-4 bg-light-surface border-b border-light-outline-variant flex items-center justify-between gap-4 shrink-0">
+        <div>
+          <span id="drawer-pkg-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">5N / 6D</span>
+          <h2 id="drawer-pkg-title" class="font-headline text-title-lg text-light-on-surface mt-1" data-design-text-token="title-lg">Kullu–Manali Volvo Tour</h2>
+        </div>
+        <button id="drawer-close" type="button" aria-label="Close itinerary drawer" class="w-10 h-10 rounded-full bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+        <!-- 3-Photo Gallery Strip -->
+        <div id="drawer-gallery" class="grid grid-cols-3 gap-3"></div>
+
+        <!-- Live Price & Tier Calculator -->
+        <div class="bg-light-surface-container-low border border-light-outline-variant rounded-xl p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Estimated Total (Starts from)</span>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="drawer-total-price" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary tabular-nums" data-design-text-token="headline-lg">₹23,998</span>
+                <span id="drawer-per-person" class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">(₹11,999 / person)</span>
+              </div>
+            </div>
+            <!-- Guest Counter -->
+            <div class="flex items-center gap-2 bg-light-surface-container-lowest border border-light-outline-variant rounded-full px-3 py-1.5">
+              <span class="font-label text-label-sm text-light-on-surface-variant mr-1" data-design-text-token="label-sm">Guests</span>
+              <button type="button" id="drawer-guests-dec" aria-label="Decrease guests" class="w-7 h-7 rounded-full bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface font-label text-label-lg flex items-center justify-center">-</button>
+              <span id="drawer-guests-count" class="w-6 text-center font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">2</span>
+              <button type="button" id="drawer-guests-inc" aria-label="Increase guests" class="w-7 h-7 rounded-full bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface font-label text-label-lg flex items-center justify-center">+</button>
+            </div>
+          </div>
+
+          <!-- Hotel Tier Selector -->
+          <div class="flex flex-col gap-1.5">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Select Hotel Tier</span>
+            <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Hotel tier">
+              <button type="button" data-tier="standard" class="tier-btn px-3 py-2 rounded-lg border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm transition-colors">Standard (3★)</button>
+              <button type="button" data-tier="deluxe" class="tier-btn px-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors">Deluxe (4★)</button>
+              <button type="button" data-tier="luxury" class="tier-btn px-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors">Luxury (5★)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Day-by-Day Expandable Itinerary -->
+        <div>
+          <h3 class="font-headline text-title-md text-light-on-surface mb-3" data-design-text-token="title-md">Day-by-Day Itinerary</h3>
+          <div id="drawer-days" class="flex flex-col gap-2.5"></div>
+        </div>
+
+        <!-- Included / Excluded 2-Column Checklist -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-light-outline-variant">
+          <div class="bg-light-surface-container-low rounded-xl p-4 border border-light-outline-variant">
+            <h4 class="font-label text-label-lg text-light-primary flex items-center gap-1.5 mb-2.5" data-design-text-token="label-lg">
+              <span class="material-symbols-outlined text-[18px] text-whatsapp" aria-hidden="true">check_circle</span>
+              <span>Included</span>
+            </h4>
+            <ul id="drawer-included" class="flex flex-col gap-1.5 font-body text-body-sm text-light-on-surface-variant"></ul>
+          </div>
+          <div class="bg-light-surface-container-low rounded-xl p-4 border border-light-outline-variant">
+            <h4 class="font-label text-label-lg text-light-on-surface flex items-center gap-1.5 mb-2.5" data-design-text-token="label-lg">
+              <span class="material-symbols-outlined text-[18px] text-light-error" aria-hidden="true">cancel</span>
+              <span>Excluded</span>
+            </h4>
+            <ul id="drawer-excluded" class="flex flex-col gap-1.5 font-body text-body-sm text-light-on-surface-variant"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer Sticky Footer -->
+      <div class="px-6 py-4 bg-light-surface border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <a id="drawer-customize-cta" href="../booking-checkout/BookingCheckout.html" class="px-5 py-2.5 rounded-full border border-light-primary text-light-primary bg-light-surface-container-lowest font-label text-label-lg hover:bg-light-surface-container-low transition-colors">
+          <span data-design-text-token="label-lg">Customize Quote</span>
+        </a>
+        <a id="drawer-whatsapp-cta" href="https://wa.me/916369096589" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-whatsapp text-on-whatsapp font-label text-label-lg hover:opacity-95 transition-opacity">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+          <span data-design-text-token="label-lg">Book This Itinerary on WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-nav-drawer" hidden class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+    <div id="mobile-nav-backdrop" class="fixed inset-0 bg-light-scrim/50"></div>
+    <nav class="fixed top-0 right-0 bottom-0 w-72 max-w-[85vw] bg-light-surface-container-lowest border-l border-light-outline-variant p-6 flex flex-col justify-between shadow-xl">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center justify-between">
+          <span class="font-headline text-title-lg text-light-primary" data-design-text-token="title-lg">Traveyto</span>
+          <button id="mobile-menu-close" type="button" aria-label="Close navigation menu" class="w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="flex flex-col gap-3">
+          <a href="../tour-package-catalog/TourPackageCatalog.html" class="mobile-nav-link py-2 font-label text-label-lg text-light-on-surface border-b border-light-outline-variant/60" data-design-text-token="label-lg">Tour Packages</a>
+          <a href="#popular-categories" class="mobile-nav-link py-2 font-label text-label-lg text-light-on-surface border-b border-light-outline-variant/60" data-design-text-token="label-lg">Divine &amp; Honeymoon</a>
+          <a href="#trending-tours" class="mobile-nav-link py-2 font-label text-label-lg text-light-on-surface border-b border-light-outline-variant/60" data-design-text-token="label-lg">Group Tours</a>
+          <a href="#testimonials" class="mobile-nav-link py-2 font-label text-label-lg text-light-on-surface border-b border-light-outline-variant/60" data-design-text-token="label-lg">Testimonials</a>
+          <a href="#enquiry-section" class="mobile-nav-link py-2 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Contact</a>
+        </div>
+      </div>
+      <a href="https://wa.me/916369096589?text=Namaste%20Traveyto!%20I%20would%20like%20to%20book%20a%20domestic%20tour%20package." target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-accent text-on-accent font-label text-label-lg">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+        <span data-design-text-token="label-lg">Book on WhatsApp</span>
+      </a>
+    </nav>
+  </div>
+
+  <script data-stitch-original-script="5edf66cb0c2447c6===../../images/pkg_hill_station.jpg|||8ef927d7be04d0da===../../images/hero_solo_female_trek.jpg|||a5fd7fd70303834f===../../images/ig_college_trek.jpg|||d180ed7e5da3546a===../../images/pkg_kashmir_dal.jpg|||a5fd7fd70303834f===../../images/ig_college_trek.jpg|||5edf66cb0c2447c6===../../images/pkg_hill_station.jpg|||7629e18327842852===../../images/pkg_south_temple.jpg|||9c564f46ce149ab3===../../images/ig_kerala_backwaters.jpg|||422607588fc1161e===../../images/ig_hampi_ruins.jpg|||5a76e28dedb2eca6===../../images/pkg_goa_coast.jpg|||b2aed3619701b40d===../../images/pkg_bali_honeymoon.jpg|||cfe1710e3da374f7===../../images/hero_coastal_aerial.jpg|||74f3fd298a0e3d81===../../images/ig_varanasi_aarti.jpg|||7629e18327842852===../../images/pkg_south_temple.jpg|||de591ac08df3863c===../../images/hero_heritage_temple.jpg|||136bc22e6139d01d===../../images/pkg_jaipur_heritage.jpg|||37a917682ac64238===../../images/pkg_family_group.jpg|||de591ac08df3863c===../../images/hero_heritage_temple.jpg">
+    (function () {
+      const WHATSAPP_NUMBER = '916369096589';
+
+      // Itinerary Data for All 6 Curated Domestic Packages
+      const PACKAGES = {
+        manali: {
+          title: 'Kullu–Manali Volvo Tour',
+          badge: '5N / 6D · Himachal Pradesh',
+          basePrice: 11999,
+          images: ['https://lh3.googleusercontent.com/aida/ALJJyrBkJxMbWqep_U4V-mYbwTIKzQ7ejK_51uC9EOZ7y-aKL4Kej-WqUDOAXKSQyuFGUH8PhBJVAsXc63mkeqcdyGpVLjVbVv386kgNrnkwz6tuvISzngDoLaZoxUG9mOfpsA7EkSBLlW_4hpBVwCO0BahSUjuWy3OIvofKUBa2eCrQ5xVYLYxcOxL4WmTxFw69zSG8mcUvQShy6NdgiRyoMPT0aPv-iZUexHXMHfYlXJ7QC-oGurnZQEEfLak', 'https://lh3.googleusercontent.com/aida/ALJJyrAxj1uvBVbA3C6PyeLzze8Yrv_HUfU-vACbxJ3P81mlrNvXb_t85ypka9VXRYRWUjRleKieOS49fvXxU5J44VmSI73RU3hMidZwUjUjAq_wnmLvaNVD2mGHdM4ya3UWcnPtQo2RvKKkyV4GCexNrOCBXYxOjJQAmBF4jwmlWRLjdL-HKJyST85zXyjsai4MYnlEOtLshqxQnn0WYCKyf35Hc0LYDbWatqD1Jrs2QsFhtNx89ctoXNZoE5RvVlj-Pw', 'https://lh3.googleusercontent.com/aida/ALJJyrCycbAU4-So0rIiSJ4_-yXER0SF2qGIQ_G9TVkyDftK2mYKfTUfbUCOjhhROqDha7yLOzQU6Fb-ALBGLrQZNlgefCPVVx3G29-lI2HgHr9CooyG8X9nnbwqsBqrYutPkugF0GLIJSk3oZUedag7UucHObmLz17QbMVTO-Ho01Q1F2ZAI3xusKu6ePajeHc1OFT35ERD3WYE9XI_cjxKSQMGLTqSDY2I_Jt1P5cEfaP6E2j8kdTY_HgvUQ'],
+          included: ['Semi-sleeper AC Volvo from Delhi', '3 Nights mountain hotel stay', 'Daily Breakfast & Dinner (MAP)', 'Solang Valley & Atal Tunnel sightseeing'],
+          excluded: ['Train/Flight from Nagpur to Delhi', 'Rohtang Pass permit & adventure sports', 'Personal expenses & lunches'],
+          days: [
+            { day: 'Day 1', title: 'Overnight AC Volvo Departure', meals: ['Evening Snack'], desc: 'Board your comfortable semi-sleeper AC Volvo from Delhi Majnu Ka Tila for an overnight scenic drive to Manali.' },
+            { day: 'Day 2', title: 'Manali Arrival & Local Sightseeing', meals: ['Dinner'], desc: 'Check in, freshen up, and visit Hadimba Devi Temple, Vashisht Hot Springs, and Mall Road in the evening.' },
+            { day: 'Day 3', title: 'Solang Valley & Atal Tunnel Snow Point', meals: ['Breakfast', 'Dinner'], desc: 'Full-day excursion to Solang Valley for snow activities, cable car rides, and scenic drive through Atal Tunnel.' },
+            { day: 'Day 4', title: 'Kullu Rafting & Naggar Castle', meals: ['Breakfast', 'Dinner'], desc: 'Visit Kullu shawl factories, optional Beas river rafting, and the historic Naggar Castle overlooking the valley.' },
+            { day: 'Day 5–6', title: 'Return Volvo & Drop at Delhi', meals: ['Breakfast'], desc: 'Morning leisure shopping at Tibetan Market followed by overnight Volvo return to Delhi by morning.' }
+          ]
+        },
+        kashmir: {
+          title: 'Kashmir Paradise Tour',
+          badge: '4N / 5D · Srinagar & Gulmarg',
+          basePrice: 18999,
+          images: ['https://lh3.googleusercontent.com/aida/ALJJyrD4KVEmrKX_7c2YJQ4PHIaArbje_XKEn45TigWXUWWaA_uhiT96RYXz790v-7pe6m91Ey88zRLUMYs8TbTQ6gJqHABN_OiV2ZOVeVwdc4Cuws0KPvCGg6QH55uwWzE-fh5j4x_PRDU-iYCQ_8GxgvtvTstqw2FHDgYDlO1bTlqy1sPwqS5M2FaB0OAEg_FPgsvN5RhgeSEGpo3rsOxba-u4fum7ka-0Ka4-Kfe9DZM9GR5YOFCqKiKU', 'https://lh3.googleusercontent.com/aida/ALJJyrCycbAU4-So0rIiSJ4_-yXER0SF2qGIQ_G9TVkyDftK2mYKfTUfbUCOjhhROqDha7yLOzQU6Fb-ALBGLrQZNlgefCPVVx3G29-lI2HgHr9CooyG8X9nnbwqsBqrYutPkugF0GLIJSk3oZUedag7UucHObmLz17QbMVTO-Ho01Q1F2ZAI3xusKu6ePajeHc1OFT35ERD3WYE9XI_cjxKSQMGLTqSDY2I_Jt1P5cEfaP6E2j8kdTY_HgvUQ', 'https://lh3.googleusercontent.com/aida/ALJJyrBkJxMbWqep_U4V-mYbwTIKzQ7ejK_51uC9EOZ7y-aKL4Kej-WqUDOAXKSQyuFGUH8PhBJVAsXc63mkeqcdyGpVLjVbVv386kgNrnkwz6tuvISzngDoLaZoxUG9mOfpsA7EkSBLlW_4hpBVwCO0BahSUjuWy3OIvofKUBa2eCrQ5xVYLYxcOxL4WmTxFw69zSG8mcUvQShy6NdgiRyoMPT0aPv-iZUexHXMHfYlXJ7QC-oGurnZQEEfLak'],
+          included: ['3N Boutique Hotel + 1N Dal Lake Houseboat', '1-Hour Private Shikara Ride', 'Daily Breakfast & Dinner', 'Private Cab for Gulmarg & Pahalgam'],
+          excluded: ['Airfare to Srinagar', 'Gulmarg Gondola Phase 1 & 2 tickets', 'Pony rides & Betaab Valley union cab'],
+          days: [
+            { day: 'Day 1', title: 'Srinagar Arrival & Shikara Ride', meals: ['Dinner'], desc: 'Airport pickup, check-in to your Dal Lake houseboat, and sunset Shikara cruise across floating gardens.' },
+            { day: 'Day 2', title: 'Gulmarg Snow Meadows', meals: ['Breakfast', 'Dinner'], desc: 'Day trip to Gulmarg with optional Gondola cable car up to Apharwat Peak and snow play.' },
+            { day: 'Day 3', title: 'Pahalgam Valley & Lidder River', meals: ['Breakfast', 'Dinner'], desc: 'Drive via Pampore saffron fields to Pahalgam; explore Aru Valley and Betab Valley.' },
+            { day: 'Day 4', title: 'Mughal Gardens & Local Bazaar', meals: ['Breakfast', 'Dinner'], desc: 'Visit Nishat Bagh, Shalimar Bagh, and Shankaracharya Temple; shop for Pashmina and dry fruits.' },
+            { day: 'Day 5', title: 'Srinagar Airport Departure', meals: ['Breakfast'], desc: 'Leisurely breakfast followed by timely drop at Srinagar Airport.' }
+          ]
+        },
+        south: {
+          title: 'South India Divine Circuit',
+          badge: '4N / 5D · Madurai & Rameshwaram',
+          basePrice: 14499,
+          images: ['https://lh3.googleusercontent.com/aida/ALJJyrDU8iOiPe7nrmj1hmpYvW_mzhCPVlJy0izi89BMU8YyQAGUOikeQ1owPQPwYl8YEAwo1baYyF40-EaUN2v8Yw6lxkH0upa37w-HkLua8L0qUKF9ZJ-x7rQzMjfEXJ5anlfVGmx7a7_pxqX3qM4j5iNMjw_iO9xTN9p9EnNDn5173dREDpiZcWfx0kllDRTN4dem50SFyftdQJonA7J-hPhQn9FlzWbYgU-_OLsnEk8VRKOic-h7TJioeEU', 'https://lh3.googleusercontent.com/aida/ALJJyrCls-6M-WPrGpEzL3T4bx7DFPbJfaxYNRSYOI-HBY8-ff7IzDBOqAm3aObUn8mZZl8Mas-gCEAQM7xX9QsUXySX_wTCwseRAZgfZAzHt8HPrUwz46OaUiJaUM8SIOW8XLcvyXIUbDtnRxYBohuRiu_GhL4i_L6TjXHitHIO4yFjTefWqh7dFoXYUPKjjSWQOOgmsR0Hge1-gcVwnjFOh5OfqT8aHCmVAKTHKfTUfqVGkCP87CWDWhyQNJWHDrU', 'https://lh3.googleusercontent.com/aida/ALJJyrAeLZyRc3JxesEluLseU98QiiD7ODXCD6vUSg1u19LAqsc4gqefScuOrf_dXfRo6q07WtGnlyoHAoKo9f3WAPCZgV8b-_s8pUI6VffAvBDfP9DAI8j362hBtZt1ZPFUszplLx7wnmfC9ov95VojSiLPSCZcjosBeigaQuJPQDYioDk6n9ig62d3uxcRluThBv7x1g--TStPbQBFdk0CevP1oZoBrBlLc1h_lArJmRBcfqJMQKYlJ0kj'],
+          included: ['Senior-friendly AC Coach & Tempo Traveller', 'Pure Satvik Vegetarian Meals', '4N Clean Heritage Stays', 'Assisted Temple Darshan Coordination'],
+          excluded: ['Train/Flight tickets to Madurai', 'Special VIP darshan fees', 'Personal tips & laundry'],
+          days: [
+            { day: 'Day 1', title: 'Madurai Meenakshi Amman Darshan', meals: ['Dinner'], desc: 'Arrival in Madurai, hotel check-in, and guided evening darshan at Meenakshi Amman Temple.' },
+            { day: 'Day 2', title: 'Pamban Bridge & Rameshwaram', meals: ['Breakfast', 'Dinner'], desc: 'Scenic drive across Pamban Bridge to Rameshwaram; visit Ramanathaswamy Temple and 22 holy wells.' },
+            { day: 'Day 3', title: 'Dhanushkodi & Kanyakumari Sunset', meals: ['Breakfast', 'Dinner'], desc: 'Morning visit to Dhanushkodi tip, then drive to Kanyakumari for Triveni Sangam sunset.' },
+            { day: 'Day 4', title: 'Vivekananda Rock & Thiruvananthapuram', meals: ['Breakfast', 'Dinner'], desc: 'Ferry to Vivekananda Rock Memorial, followed by Padmanabhaswamy Temple exterior & Kovalam evening.' },
+            { day: 'Day 5', title: 'Departure Transfer', meals: ['Breakfast'], desc: 'Morning breakfast and drop at railway station or airport with divine memories.' }
+          ]
+        },
+        goa: {
+          title: 'Goa Beach & Campus Break',
+          badge: '3N / 4D · North & South Goa',
+          basePrice: 9999,
+          images: ['https://lh3.googleusercontent.com/aida/ALJJyrA559U_gNTtd0xyT-3yw_GZWxSBe365X17jdXhCBNJ7zyCRVRy9IKcz9LBOCIwo_KeU3o9CoZWk5nBRMNjD6cH5-b9BDwGvVG8rGNi5_4VomPUHCGnatzqPUZ42qHgMGPN5Xnspw6OJTAgwB5UskA6aCz7oSPU8upjSJfjinNeu1qEUBSfcZ_C7Svvvv1cq45i4c1OWmkfJdhhBNuNz1_y1SsRVOPU5hpluINaoMUfNCm7pyAKU', 'https://lh3.googleusercontent.com/aida/ALJJyrAEqrVEryfj7Jcj_hmKuekizCVXsHY69vsKspsDEfp8N7vtA5zJIEUK6wPlsKe9JiGYa_rNFsOLgP7K7q9OABnVeZG3B3ljutyhRivVXuThyasFf6GYpFXW6-LMxca4DGENGsgmWBD0fFflcDg5rgPInw7juxhSG7IeBvGiMDJgxkg9Rh9ennHNwUtWO0y5zg4Cg-hHW9Ur_c0CEsvpg-z82-kg8foyjyHaJ0ZGNwaiNxXLHKd8Pt8IbbwCzA', 'https://lh3.googleusercontent.com/aida/ALJJyrB08Gq8PYwKrPBZQt_egu6YVBSMSYvXCatjMIWqBVo3SZUIi9MuLDHb2CCUTZDkid7zfYuj2joF4xiUQbp4kgAaynB51eoyI6Mijoi428Q9tMe77SP8UgWw-vqNN_3n974xP6wANzx1jh-Us2p4EycJaA6gjc-SWYCzkNhLW5Vkin5sQdF_h8VQQa8Oxx4E87t8vemOS4yc5Q45vBeYSlSAgksxi9jpHwgAsFdnxsalhKVSG9f7cx6TFzKqWy0'],
+          included: ['3N Resort Stay near Calangute/Baga', 'Daily Buffet Breakfast', 'North & South Goa Coach Tour', 'Sunset Mandovi River Cruise'],
+          excluded: ['Train/Flight to Madgaon or Thivim', 'Water sports & scooter rentals', 'Lunches & club entry fees'],
+          days: [
+            { day: 'Day 1', title: 'Goa Arrival & Sunset Beach', meals: ['Welcome Drink'], desc: 'Station/airport pickup, resort check-in, and evening group hangout at Baga & Calangute Beach.' },
+            { day: 'Day 2', title: 'North Goa Forts & Beaches', meals: ['Breakfast'], desc: 'Explore Aguada Fort, Chapora Fort, Vagator, and Anjuna Beach with optional water sports.' },
+            { day: 'Day 3', title: 'Old Goa Churches & Mandovi Cruise', meals: ['Breakfast'], desc: 'Visit Basilica of Bom Jesus, Mangueshi Temple, and end with a lively sunset Mandovi River cruise.' },
+            { day: 'Day 4', title: 'Souvenir Shopping & Departure', meals: ['Breakfast'], desc: 'Morning pool time, cashew & spice shopping, and group drop at station/airport.' }
+          ]
+        },
+        kashi: {
+          title: 'Kashi & Ayodhya Pilgrimage',
+          badge: '4N / 5D · Varanasi, Ayodhya & Prayagraj',
+          basePrice: 12999,
+          images: ['https://lh3.googleusercontent.com/aida/ALJJyrDXjhABYH1b3wzl_YChg8EiRXNR-6ybIxnGZQAk1bqZAPZiNhbcwotB4bEnlbmUmvJViIlEjX0c4Def6r5iDqFRU1MkAtjk92cFIgnIuuDpEw2kP6JU3BlKEhLd2xCiXmlyBvv9QDNS0idIREIZyO5jFxj-tzjuPVINzgYJATwxIQ5Pg1Ysxv4ha0Oxod01fLxeWdZicn-INxCM1COi160G175ilTy9fz9Qx_nyMBV-MZ74PNVVvvwL-tM', 'https://lh3.googleusercontent.com/aida/ALJJyrDU8iOiPe7nrmj1hmpYvW_mzhCPVlJy0izi89BMU8YyQAGUOikeQ1owPQPwYl8YEAwo1baYyF40-EaUN2v8Yw6lxkH0upa37w-HkLua8L0qUKF9ZJ-x7rQzMjfEXJ5anlfVGmx7a7_pxqX3qM4j5iNMjw_iO9xTN9p9EnNDn5173dREDpiZcWfx0kllDRTN4dem50SFyftdQJonA7J-hPhQn9FlzWbYgU-_OLsnEk8VRKOic-h7TJioeEU', 'https://lh3.googleusercontent.com/aida/ALJJyrBx0vte14iwQeGxtYIZ2pRSUjmsnnNZ20JZ_c1x0UNDgWxcfLN8SJLhhDzbj8ziWwuVL_l1EQnZC1Q3QHjqKh_v_Ic2P6CTn1CYbDnx8Iuof1vkvzW4IYnbupCMyKEpaF6InwMg9Csp4EMc5qavqpleGMeNO1MYWXOYjZDNCDcQ5F7P7QeepDc7Bl5E48SfjGrIJfiJqIq77172OUpFnJwDWCx6FKWzcbC-vZDdd4lzV5If1fvPzqchYKfRagw'],
+          included: ['4N Clean Family Hotel Stays', 'Pure Vegetarian Satvik Breakfast & Dinner', 'Private AC Innova/Tempo Traveller', 'Morning Boat Ride & Ganga Aarti Access'],
+          excluded: ['Train/Flight to Varanasi', 'Sugam Darshan pass charges', 'Personal puja samagri & lunches'],
+          days: [
+            { day: 'Day 1', title: 'Varanasi Arrival & Dashashwamedh Aarti', meals: ['Dinner'], desc: 'Pickup and check-in, followed by the mesmerizing evening Ganga Aarti at Dashashwamedh Ghat.' },
+            { day: 'Day 2', title: 'Kashi Vishwanath Corridor & Sarnath', meals: ['Breakfast', 'Dinner'], desc: 'Sunrise boat ride, Kashi Vishwanath Jyotirlinga darshan, and afternoon visit to Sarnath.' },
+            { day: 'Day 3', title: 'Prayagraj Triveni Sangam', meals: ['Breakfast', 'Dinner'], desc: 'Drive to Prayagraj for sacred Sangam bath, Bade Hanuman Ji, and Anand Bhavan before proceeding to Ayodhya.' },
+            { day: 'Day 4', title: 'Ayodhya Ram Janmabhoomi Darshan', meals: ['Breakfast', 'Dinner'], desc: 'Morning darshan at Shri Ram Janmabhoomi Mandir, Hanuman Garhi, and Saryu Ghat evening aarti.' },
+            { day: 'Day 5', title: 'Return Transfer', meals: ['Breakfast'], desc: 'Morning breakfast and drop at Ayodhya or Varanasi station/airport.' }
+          ]
+        },
+        jaipur: {
+          title: 'Royal Jaipur & Agra Triangle',
+          badge: '3N / 4D · Jaipur, Agra & Fatehpur Sikri',
+          basePrice: 13499,
+          images: ['https://lh3.googleusercontent.com/aida/ALJJyrBnN1JeWOAqPMcb6QUiqNku1fYOR2tv_S3a2UQzzgbfMWZ7J4qytbAuYegyldhH0Cy1XZG9HlgOnTzhC-b7MbH-5S2ujIb5b2NOVUXSNrL_IVnfg5WJKzWlsmM5kCuhvu2aaeLpqCmjAI7_-RMCa6oMZVw2XZzET9cc7gKU5alcMWDuVk-ZaD6BEvyLuiWY4KW_aUBTK_fuCHGJuMiNocHmhAJ2JS8tPtODad1gmoIBY2jR7JV8EWST3QSGThk', 'https://lh3.googleusercontent.com/aida/ALJJyrACv4k6dWpp0nU5hvVuGCfbt5ES_vj8QoJ8iV8RbOnSlxit57oqGtQsKWKUlvyD7e_IJzGp6co5rftebSJkqrq9xP0lO4FlKvRutRYu9M6YPiy0RADNdnzegXbzvYyv1EMEDMGLVzihd1EYHjueiaWf63qVObKFjYOJfVmMtlOgoUTh8zkNEXE-bciGzaOIHzH4D640hY5AHPpbPZ5IPKurvc2ZfLMwmOpK9mqjVO2frihUXb2mYXxW5zQ', 'https://lh3.googleusercontent.com/aida/ALJJyrBx0vte14iwQeGxtYIZ2pRSUjmsnnNZ20JZ_c1x0UNDgWxcfLN8SJLhhDzbj8ziWwuVL_l1EQnZC1Q3QHjqKh_v_Ic2P6CTn1CYbDnx8Iuof1vkvzW4IYnbupCMyKEpaF6InwMg9Csp4EMc5qavqpleGMeNO1MYWXOYjZDNCDcQ5F7P7QeepDc7Bl5E48SfjGrIJfiJqIq77172OUpFnJwDWCx6FKWzcbC-vZDdd4lzV5If1fvPzqchYKfRagw'],
+          included: ['3N Heritage-Style Hotel Stays', 'Daily Breakfast & Dinner', 'AC Private Sedan/SUV Transfers', 'Chokhi Dhani Cultural Evening'],
+          excluded: ['Monument entry tickets', 'Train/Flight to Jaipur or Delhi', 'Guide tips & lunches'],
+          days: [
+            { day: 'Day 1', title: 'Pink City Arrival & Chokhi Dhani', meals: ['Dinner'], desc: 'Arrive in Jaipur, visit Birla Mandir & Albert Hall, and enjoy traditional Rajasthani dinner at Chokhi Dhani.' },
+            { day: 'Day 2', title: 'Amber Fort, Hawa Mahal & City Palace', meals: ['Breakfast', 'Dinner'], desc: 'Full-day Jaipur royal tour covering Amber Fort, Jal Mahal photo stop, Hawa Mahal, and Jantar Mantar.' },
+            { day: 'Day 3', title: 'Fatehpur Sikri & Taj Mahal Sunset', meals: ['Breakfast', 'Dinner'], desc: 'Drive to Agra via UNESCO Fatehpur Sikri; witness the Taj Mahal from Mehtab Bagh at sunset.' },
+            { day: 'Day 4', title: 'Sunrise Taj Mahal & Departure', meals: ['Breakfast'], desc: 'Early morning Taj Mahal visit, Agra Fort, and return drop at station/airport.' }
+          ]
+        }
+      };
+
+      const TIER_MULTIPLIERS = { standard: 1, deluxe: 1.22, luxury: 1.48 };
+
+      // Filter & Search State
+      let activeCategory = 'all';
+      let activeDestination = 'all';
+      let departureCity = 'Nagpur';
+      let travelMonth = 'Jan 2027';
+
+      const heroTabs = document.querySelectorAll('.hero-tab');
+      const filterBtns = document.querySelectorAll('.gt-filter-btn');
+      const grid = document.getElementById('gt-tours-grid');
+      const tourCards = Array.from(document.querySelectorAll('.gt-tour-card'));
+      const sortSelect = document.getElementById('gt-sort-select');
+      const summaryEl = document.getElementById('gt-results-summary');
+      const emptyEl = document.getElementById('gt-packages-empty');
+      const resetBtn = document.getElementById('gt-reset-filters');
+      const emptyResetBtn = document.getElementById('gt-empty-reset');
+      const destSelect = document.getElementById('search-destination');
+      const depSelect = document.getElementById('search-departure');
+      const monthSelect = document.getElementById('search-month');
+      const heroForm = document.getElementById('hero-search-form');
+
+      function formatINR(num) {
+        return '₹' + Math.round(num).toLocaleString('en-IN');
+      }
+
+      function syncTabButtons(category) {
+        heroTabs.forEach(function (tab) {
+          const active = tab.getAttribute('data-hero-tab') === category;
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+          tab.className = active
+            ? 'hero-tab px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm transition-colors'
+            : 'hero-tab px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors';
+        });
+        filterBtns.forEach(function (btn) {
+          const active = btn.getAttribute('data-gt-filter') === category;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.className = active
+            ? 'gt-filter-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm transition-colors'
+            : 'gt-filter-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors';
+        });
+      }
+
+      function applyFiltersAndSort() {
+        const sortBy = sortSelect.value;
+        const sorted = tourCards.slice().sort(function (a, b) {
+          if (sortBy === 'price-asc') return Number(a.dataset.price) - Number(b.dataset.price);
+          if (sortBy === 'price-desc') return Number(b.dataset.price) - Number(a.dataset.price);
+          if (sortBy === 'duration') return Number(a.dataset.days) - Number(b.dataset.days);
+          return Number(a.dataset.order) - Number(b.dataset.order);
+        });
+        sorted.forEach(function (card) {
+          grid.appendChild(card);
+        });
+
+        let visibleCount = 0;
+        tourCards.forEach(function (card) {
+          const cats = (card.getAttribute('data-gt-cat') || '').split(/\s+/);
+          const pkgId = card.getAttribute('data-pkg-id');
+
+          const matchCat = activeCategory === 'all' || cats.includes(activeCategory);
+          const matchDest = activeDestination === 'all' || pkgId === activeDestination;
+
+          const show = matchCat && matchDest;
+          card.hidden = !show;
+          if (show) visibleCount++;
+        });
+
+        const hasActiveFilter = activeCategory !== 'all' || activeDestination !== 'all';
+        resetBtn.hidden = !hasActiveFilter;
+        emptyEl.hidden = visibleCount > 0;
+        summaryEl.textContent = 'Showing ' + visibleCount + ' verified ' + (visibleCount === 1 ? 'itinerary' : 'itineraries') + ' · Departing from ' + departureCity + ' (' + travelMonth + ')';
+      }
+
+      function resetAllFilters() {
+        activeCategory = 'all';
+        activeDestination = 'all';
+        destSelect.value = 'all';
+        sortSelect.value = 'popular';
+        syncTabButtons('all');
+        applyFiltersAndSort();
+      }
+
+      heroTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeCategory = tab.getAttribute('data-hero-tab');
+          syncTabButtons(activeCategory);
+          applyFiltersAndSort();
+        });
+      });
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCategory = btn.getAttribute('data-gt-filter');
+          syncTabButtons(activeCategory);
+          applyFiltersAndSort();
+        });
+      });
+
+      heroForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        activeDestination = destSelect.value;
+        departureCity = depSelect.value;
+        travelMonth = monthSelect.value;
+        applyFiltersAndSort();
+        document.getElementById('trending-tours').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      sortSelect.addEventListener('change', applyFiltersAndSort);
+      resetBtn.addEventListener('click', resetAllFilters);
+      emptyResetBtn.addEventListener('click', resetAllFilters);
+
+      // Slide-Over Itinerary Drawer Logic
+      const drawer = document.getElementById('itinerary-drawer');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      const drawerClose = document.getElementById('drawer-close');
+      const drawerTitle = document.getElementById('drawer-pkg-title');
+      const drawerBadge = document.getElementById('drawer-pkg-badge');
+      const drawerGallery = document.getElementById('drawer-gallery');
+      const drawerDays = document.getElementById('drawer-days');
+      const drawerIncluded = document.getElementById('drawer-included');
+      const drawerExcluded = document.getElementById('drawer-excluded');
+      const drawerTotalPrice = document.getElementById('drawer-total-price');
+      const drawerPerPerson = document.getElementById('drawer-per-person');
+      const drawerGuestsCount = document.getElementById('drawer-guests-count');
+      const drawerWhatsapp = document.getElementById('drawer-whatsapp-cta');
+      const drawerCustomize = document.getElementById('drawer-customize-cta');
+      const tierBtns = document.querySelectorAll('.tier-btn');
+
+      let currentPkgId = 'manali';
+      let currentTier = 'standard';
+      let currentGuests = 2;
+
+      function updateDrawerPricing() {
+        const pkg = PACKAGES[currentPkgId];
+        if (!pkg) return;
+        const perPerson = Math.round(pkg.basePrice * TIER_MULTIPLIERS[currentTier]);
+        const total = perPerson * currentGuests;
+        drawerGuestsCount.textContent = String(currentGuests);
+        drawerTotalPrice.textContent = formatINR(total);
+        drawerPerPerson.textContent = '(' + formatINR(perPerson) + ' / person)';
+
+        const tierLabel = currentTier.charAt(0).toUpperCase() + currentTier.slice(1);
+        const msg = 'Namaste Traveyto! I want to book "' + pkg.title + '" (' + tierLabel + ' hotel, ' + currentGuests + ' guests, departing ' + departureCity + ' in ' + travelMonth + '). Estimated starts from ' + formatINR(total) + '.';
+        drawerWhatsapp.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg);
+        if (drawerCustomize) {
+          drawerCustomize.href = '../booking-checkout/BookingCheckout.html?package=' + encodeURIComponent(currentPkgId) + '&tier=' + encodeURIComponent(currentTier) + '&guests=' + encodeURIComponent(currentGuests);
+        }
+      }
+
+      function openItineraryDrawer(pkgId) {
+        const pkg = PACKAGES[pkgId];
+        if (!pkg) return;
+        currentPkgId = pkgId;
+        currentTier = 'standard';
+        currentGuests = 2;
+
+        drawerTitle.textContent = pkg.title;
+        drawerBadge.textContent = pkg.badge;
+
+        drawerGallery.innerHTML = pkg.images.map(function (src, idx) {
+          return '<div class="aspect-[16/10] rounded-lg overflow-hidden bg-light-surface-container"><img src="' + src + '" alt="' + pkg.title + ' photo ' + (idx + 1) + '" class="w-full h-full object-cover"></div>';
+        }).join('');
+
+        drawerDays.innerHTML = pkg.days.map(function (d, idx) {
+          const isOpen = idx === 0;
+          const mealBadges = d.meals.map(function (m) {
+            return '<span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">' + m + '</span>';
+          }).join('');
+          return (
+            '<details ' + (isOpen ? 'open' : '') + ' class="group bg-light-surface-container-low border border-light-outline-variant rounded-xl p-4">' +
+              '<summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-label text-label-lg text-light-on-surface">' +
+                '<span class="flex items-center gap-2.5">' +
+                  '<span class="px-2.5 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">' + d.day + '</span>' +
+                  '<span>' + d.title + '</span>' +
+                '</span>' +
+                '<span class="material-symbols-outlined text-[20px] text-light-on-surface-variant group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>' +
+              '</summary>' +
+              '<div class="mt-3 pt-3 border-t border-light-outline-variant/60 flex flex-col gap-2">' +
+                '<p class="font-body text-body-sm text-light-on-surface-variant">' + d.desc + '</p>' +
+                '<div class="flex flex-wrap items-center gap-1.5">' + mealBadges + '</div>' +
+              '</div>' +
+            '</details>'
+          );
+        }).join('');
+
+        drawerIncluded.innerHTML = pkg.included.map(function (item) {
+          return '<li class="flex items-start gap-1.5"><span class="text-whatsapp font-bold">•</span><span>' + item + '</span></li>';
+        }).join('');
+
+        drawerExcluded.innerHTML = pkg.excluded.map(function (item) {
+          return '<li class="flex items-start gap-1.5"><span class="text-light-error font-bold">•</span><span>' + item + '</span></li>';
+        }).join('');
+
+        tierBtns.forEach(function (b) {
+          const isStd = b.getAttribute('data-tier') === 'standard';
+          b.className = isStd
+            ? 'tier-btn px-3 py-2 rounded-lg border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm transition-colors'
+            : 'tier-btn px-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors';
+        });
+
+        updateDrawerPricing();
+        drawer.hidden = false;
+      }
+
+      document.querySelectorAll('[data-open-itinerary]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openItineraryDrawer(btn.getAttribute('data-open-itinerary'));
+        });
+      });
+
+      tierBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentTier = btn.getAttribute('data-tier');
+          tierBtns.forEach(function (b) {
+            const active = b === btn;
+            b.className = active
+              ? 'tier-btn px-3 py-2 rounded-lg border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm transition-colors'
+              : 'tier-btn px-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors';
+          });
+          updateDrawerPricing();
+        });
+      });
+
+      document.getElementById('drawer-guests-dec').addEventListener('click', function () {
+        if (currentGuests > 1) {
+          currentGuests--;
+          updateDrawerPricing();
+        }
+      });
+
+      document.getElementById('drawer-guests-inc').addEventListener('click', function () {
+        if (currentGuests < 30) {
+          currentGuests++;
+          updateDrawerPricing();
+        }
+      });
+
+      drawerClose.addEventListener('click', function () { drawer.hidden = true; });
+      drawerBackdrop.addEventListener('click', function () { drawer.hidden = true; });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !drawer.hidden) drawer.hidden = true;
+      });
+
+      // Bottom Split Enquiry Form -> WhatsApp
+      const form = document.getElementById('gt-enquiry-form');
+      const formStatus = document.getElementById('gt-form-status');
+      const formWaLink = document.getElementById('gt-form-wa-link');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('gt-name').value.trim() || 'Traveler';
+        const city = document.getElementById('gt-city').value.trim();
+        const email = document.getElementById('gt-email').value.trim();
+        const phone = document.getElementById('gt-phone').value.trim();
+        const dest = document.getElementById('gt-destination').value;
+        const date = document.getElementById('gt-date').value;
+        const people = document.getElementById('gt-people').value;
+        const type = document.getElementById('gt-type').value;
+
+        const msg = [
+          'Namaste Traveyto! I would like to plan a trip:',
+          '• Name: ' + name + (city ? ' (' + city + ')' : ''),
+          '• Destination: ' + dest,
+          '• Vacation Type: ' + type,
+          '• Travel Date: ' + (date || 'Flexible'),
+          '• Travelers: ' + people,
+          phone ? '• Phone: ' + phone : null,
+          email ? '• Email: ' + email : null
+        ].filter(Boolean).join('\n');
+
+        const waUrl = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg);
+        if (formWaLink) formWaLink.href = waUrl;
+        if (formStatus) formStatus.hidden = false;
+        window.open(waUrl, '_blank', 'noopener');
+      });
+
+      // Mobile Navigation Drawer
+      const mobileDrawer = document.getElementById('mobile-nav-drawer');
+      document.getElementById('mobile-menu-open').addEventListener('click', function () {
+        mobileDrawer.hidden = false;
+      });
+      document.getElementById('mobile-menu-close').addEventListener('click', function () {
+        mobileDrawer.hidden = true;
+      });
+      document.getElementById('mobile-nav-backdrop').addEventListener('click', function () {
+        mobileDrawer.hidden = true;
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+          mobileDrawer.hidden = true;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

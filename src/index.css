@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand Palette */
+  --color-warm-ivory: #FAF8F5;
+  --color-temple-teal: #123740;
+  --color-marigold-saffron: #E67E22;
+  --color-crisp-charcoal: #1F2937;
+  --color-accent: #E67E22;
+  --color-on-accent: #1F2937;
+  --color-gold: #F59E0B;
+  --color-on-gold: #1F2937;
+  --color-whatsapp: #1E8E3E;
+  --color-on-whatsapp: #FFFFFF;
+
+  /* Light Surfaces & Semantic Tokens */
+  --color-light-primary: #123740;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #D9F6FF;
+  --color-light-on-primary-container: #0F353E;
+  --color-light-secondary: #944A00;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FFEDE4;
+  --color-light-on-secondary-container: #4F2500;
+  --color-light-tertiary: #492C14;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #FFEDE3;
+  --color-light-on-tertiary-container: #2E1502;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-success: #15803D;
+  --color-light-success-container: #DCFCE7;
+  --color-light-on-success-container: #14532D;
+  --color-light-background: #FAF8F5;
+  --color-light-on-background: #1F2937;
+  --color-light-surface: #FAF8F5;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F5F2EC;
+  --color-light-surface-container: #EFECE4;
+  --color-light-surface-container-high: #E8E4DA;
+  --color-light-on-surface: #1F2937;
+  --color-light-on-surface-variant: #4B5563;
+  --color-light-outline: #71787B;
+  --color-light-outline-variant: #D6D1C7;
+  --color-light-scrim: #000000;
+
+  /* Typography */
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-headline: "Playfair Display", Georgia, serif;
+  --font-title: "Playfair Display", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Shadows & Motion */
+  --ease-card-hover: cubic-bezier(0.2, 0, 0, 1);
+  --ease-state-change: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-light-surface);
+    color: var(--color-light-on-surface);
+    font-family: var(--font-body);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes drawer-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-in {
+  animation: drawer-slide-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 200ms ease-out;
+}
