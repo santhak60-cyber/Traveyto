@@ -256,16 +256,18 @@ export function matchRegionGuide(
   const list =
     serviceType === 'domestic' ? DOMESTIC_REGIONS : INTERNATIONAL_REGIONS;
 
-  const exact = list.find((r) => r.name.toLowerCase() === q);
+  const exact = list.find(
+    (r) =>
+      r.name.toLowerCase() === q ||
+      r.aliases.some((alias) => alias.toLowerCase() === q) ||
+      r.spots.some((spot) => spot.toLowerCase() === q)
+  );
   if (exact) return exact;
 
+  if (q.length < 3) return null;
+
   return (
-    list.find(
-      (r) =>
-        r.name.toLowerCase().includes(q) ||
-        q.includes(r.name.toLowerCase()) ||
-        r.aliases.some((alias) => q.includes(alias) || alias.includes(q))
-    ) ?? null
+    list.find((r) => r.name.toLowerCase().startsWith(q)) ?? null
   );
 }
 

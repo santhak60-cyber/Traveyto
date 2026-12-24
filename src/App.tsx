@@ -9,6 +9,11 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { ItineraryDrawer } from './components/ItineraryDrawer';
+import {
+  FestiveBanner,
+  FestiveOverlays,
+  isFestiveSeasonActive,
+} from './components/FestiveDecorations';
 import { HomePage } from './pages/HomePage';
 import { CatalogPage } from './pages/CatalogPage';
 import { HolidaysPage } from './pages/HolidaysPage';
@@ -26,6 +31,7 @@ function routeFromHash(): PageRoute {
 
 export default function App() {
   const [route, setRoute] = useState<PageRoute>(routeFromHash);
+  const [festiveActive] = useState<boolean>(() => isFestiveSeasonActive());
   const [catalogCategory, setCatalogCategory] =
     useState<CatalogCategory>('all');
   const [bookingPrefill, setBookingPrefill] =
@@ -90,7 +96,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface">
-      <Header currentRoute={route} onNavigate={handleNavigate} />
+      {festiveActive && <FestiveBanner />}
+      <Header
+        currentRoute={route}
+        onNavigate={handleNavigate}
+        festiveActive={festiveActive}
+      />
 
       <main id="top" className="flex-1">
         {route === 'home' && (
@@ -118,6 +129,7 @@ export default function App() {
       </main>
 
       <Footer onNavigate={handleNavigate} />
+      {festiveActive && <FestiveOverlays />}
       <FloatingWhatsApp />
 
       <ItineraryDrawer

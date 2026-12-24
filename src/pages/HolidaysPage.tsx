@@ -2,7 +2,7 @@ import { FormEvent, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Briefcase,
-  Calculator,
+  CheckCircle2,
   Compass,
   ExternalLink,
   Globe,
@@ -10,6 +10,7 @@ import {
   Headphones,
   Heart,
   Landmark,
+  MessageCircle,
   PlaneTakeoff,
   Play,
   Receipt,
@@ -29,7 +30,9 @@ import {
 import {
   BRAND_CONTACT,
   buildWhatsAppUrl,
+  capitalizeDestination,
   formatINR,
+  formatReadableDate,
 } from '../utils/format';
 import { SafeImage } from '../components/SafeImage';
 import { saveEnquiryToFirestore } from '../lib/firestoreRepo';
@@ -80,7 +83,7 @@ export function HolidaysPage({ onOpenItinerary }: HolidaysPageProps) {
 
   // 3-Step Custom Trip Builder Wizard
   const [wizStep, setWizStep] = useState<1 | 2 | 3>(1);
-  const [wizDest, setWizDest] = useState<string>('goa-group');
+  const [wizDest, setWizDest] = useState<string>('');
   const [wizVibe, setWizVibe] = useState<string>('Family Holiday');
   const [wizDate, setWizDate] = useState<string>('2027-02-14');
   const [wizGuests, setWizGuests] = useState<number>(4);
@@ -90,6 +93,7 @@ export function HolidaysPage({ onOpenItinerary }: HolidaysPageProps) {
   const [showEstimate, setShowEstimate] = useState<boolean>(false);
   const [wizSaving, setWizSaving] = useState<boolean>(false);
   const [wizError, setWizError] = useState<string | null>(null);
+  const [wizStep1Error, setWizStep1Error] = useState<string | null>(null);
 
   const filteredPackages = useMemo(() => {
     const list = TOUR_PACKAGES.filter((pkg) => {
@@ -129,28 +133,41 @@ export function HolidaysPage({ onOpenItinerary }: HolidaysPageProps) {
     builderRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const wizDestInfo =
-    WIZARD_DESTINATIONS.find((d) => d.value === wizDest) ?? WIZARD_DESTINATIONS[0];
-  const estLow = Math.round(wizDestInfo.base * wizTierMult);
-  const estHigh = Math.round(estLow * 1.15);
+  const wizDestInfo = WIZARD_DESTINATIONS.find((d) => d.value === wizDest) ?? null;
+  const wizDestLabel = wizDestInfo ? capitalizeDestination(wizDestInfo.label) : '';
+  const estLow = wizDestInfo ? Math.round(wizDestInfo.base * wizTierMult) : 0;
+  const estHigh = wizDestInfo ? Math.round(estLow * 1.15) : 0;
   const wizTierLabel =
     wizTierMult === 1 ? 'Standard (3★)' : wizTierMult === 1.25 ? 'Deluxe (4★)' : 'Luxury (5★)';
 
   const wizWaHref = buildWhatsAppUrl(
     [
-      'Namaste Traveyto! Custom Trip Estimate Request:',
-      `• Destination: ${wizDestInfo.label}`,
+      'Namaste Traveyto Divine Moments! Custom Trip Enquiry:',
+      wizDestLabel ? `• Destination: ${wizDestLabel}` : null,
       `• Vibe: ${wizVibe}`,
-      `• Date: ${wizDate}`,
+      `• Date: ${formatReadableDate(wizDate)}`,
       `• Travelers: ${wizGuests}`,
       `• Hotel Tier: ${wizTierLabel}`,
-      `• Est. Budget: ${formatINR(estLow)} – ${formatINR(estHigh)} / person`,
+      estLow > 0 ? `• Est. Budget: ${formatINR(estLow)} – ${formatINR(estHigh)} / person` : null,
       `• Name: ${wizName.trim() || 'Traveler'}`,
       wizPhone.trim() ? `• Phone: ${wizPhone.trim()}` : null,
     ]
       .filter(Boolean)
       .join('\n')
   );
+
+  const resetHolidaysWizard = () => {
+    setWizDest('');
+    setWizVibe('Family Holiday');
+    setWizGuests(4);
+    setWizTierMult(1.25);
+    setWizName('');
+    setWizPhone('');
+    setShowEstimate(false);
+    setWizError(null);
+    setWizStep1Error(null);
+    setWizStep(1);
+  };
 
   return (
     <div>
@@ -542,9 +559,13 @@ export function HolidaysPage({ onOpenItinerary }: HolidaysPageProps) {
                       </span>
                       <select
                         value={wizDest}
-                        onChange={(e) => setWizDest(e.target.value)}
+                        onChange={(e) => {
+                          setWizDest(e.target.value);
+                          setWizStep1Error(null);
+                        }}
                         className="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-[15px] text-light-on-surface focus:border-light-primary focus:outline-none"
                       >
+                        <option value="">Select a destination...</option>
                         {WIZARD_DESTINATIONS.map((d) => (
                           <option key={d.value} value={d.value}>
                             {d.label}
@@ -571,10 +592,23 @@ export function HolidaysPage({ onOpenItinerary }: HolidaysPageProps) {
                     </label>
                   </div>
 
+                  {wizStep1Error && (
+                    <p role="alert" className="font-body text-[13px] text-light-error">
+                      {wizStep1Error}
+                    </p>
+                  )}
+
                   <div className="flex justify-end">
                     <button
                       type="button"
-                      onClick={() => setWizStep(2)}
+                      onClick={() => {
+                        if (!wizDest) {
+                          setWizStep1Error('Please select a destination to continue.');
+                          return;
+                        }
+                        setWizStep1Error(null);
+                        setWizStep(2);
+                      }}
                       className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-[14px] font-semibold hover:opacity-95 cursor-pointer whitespace-nowrap"
                     >
                       <span>Next: Dates &amp; Group</span>
@@ -704,78 +738,124 @@ export function HolidaysPage({ onOpenItinerary }: HolidaysPageProps) {
                   {showEstimate && (
                     <div
                       role="status"
-                      className="rounded-lg bg-light-success-container border border-light-success/30 p-4 flex flex-col gap-2"
+                      className="rounded-xl border-2 border-antique-gold/60 bg-light-surface-container-low p-5 flex flex-col gap-4"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-label text-[12px] font-semibold text-light-on-success-container">
-                          Estimated Budget Range
+                      <div className="flex items-start gap-3">
+                        <span className="w-10 h-10 rounded-full bg-temple-teal text-antique-gold flex items-center justify-center shrink-0">
+                          <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                         </span>
-                        <span className="font-headline text-[22px] font-bold text-light-on-success-container tabular-nums">
-                          {formatINR(estLow)} – {formatINR(estHigh)} / person
-                        </span>
+                        <div>
+                          <p className="font-headline text-[18px] font-bold text-temple-teal">
+                            Enquiry Submitted
+                          </p>
+                          <p className="font-body text-[13.5px] text-light-on-surface mt-0.5 leading-relaxed">
+                            Thank you! Your enquiry has been submitted successfully. Our Traveyto Divine Moments team will reach out to you shortly.
+                          </p>
+                        </div>
                       </div>
-                      <p className="font-body text-[13px] text-light-on-success-container">
-                        {wizGuests} Travelers · {wizVibe} · {wizTierLabel} · Callback reserved for{' '}
-                        {wizName.trim() || 'Traveler'}
-                      </p>
-                      <a
-                        href={wizWaHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="self-start mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-whatsapp text-on-whatsapp font-label text-[12px] font-semibold hover:opacity-95"
-                      >
-                        Send Estimate on WhatsApp
-                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                      </a>
+
+                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 font-body text-[13px]">
+                        <div>
+                          <dt className="text-light-on-surface-variant text-[11.5px] font-semibold">Destination</dt>
+                          <dd className="font-semibold text-temple-teal">{wizDestLabel}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-light-on-surface-variant text-[11.5px] font-semibold">Estimated Budget</dt>
+                          <dd className="font-semibold text-temple-teal tabular-nums">
+                            {formatINR(estLow)} – {formatINR(estHigh)} / person
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-light-on-surface-variant text-[11.5px] font-semibold">Travel Date</dt>
+                          <dd className="font-semibold text-temple-teal tabular-nums">{formatReadableDate(wizDate)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-light-on-surface-variant text-[11.5px] font-semibold">Group &amp; Tier</dt>
+                          <dd className="font-semibold text-temple-teal">
+                            {wizGuests} {wizGuests === 1 ? 'Traveler' : 'Travelers'} · {wizTierLabel}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      <div className="pt-1 flex flex-col gap-3">
+                        <p className="font-label text-[14px] font-bold text-temple-teal">
+                          Would you like to connect with us on WhatsApp as well?
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <a
+                            href={wizWaHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[13px] font-bold transition-colors whitespace-nowrap"
+                          >
+                            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                            <span>Yes, Connect on WhatsApp</span>
+                          </a>
+                          <button
+                            type="button"
+                            onClick={resetHolidaysWizard}
+                            className="px-5 py-2.5 rounded-full border-2 border-light-outline-variant bg-light-surface-container-lowest text-temple-teal font-label text-[13px] font-semibold hover:border-temple-teal transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            No, Thanks
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setWizStep(2)}
-                      className="px-5 py-2.5 rounded-full border border-light-outline-variant text-light-on-surface font-label text-[14px] font-semibold hover:bg-light-surface-container-low cursor-pointer"
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="button"
-                      disabled={wizSaving}
-                      onClick={async () => {
-                        setShowEstimate(true);
-                        setWizError(null);
-                        setWizSaving(true);
-                        try {
-                          await saveEnquiryToFirestore({
-                            source: 'custom-wizard',
-                            name: wizName,
-                            city: departureCity,
-                            email: '',
-                            phone: wizPhone,
-                            destination: wizDestInfo.label,
-                            vacationType: wizVibe,
-                            travelDate: wizDate,
-                            travelers: wizGuests,
-                            hotelTier: wizTierLabel,
-                            estimatedBudget: `${formatINR(estLow)} – ${formatINR(estHigh)} / person`,
-                            whatsappUrl: wizWaHref,
-                          });
-                        } catch (err) {
-                          setWizError(
-                            isQuotaError(err)
-                              ? 'Daily save quota reached. You can still send your estimate via WhatsApp.'
-                              : 'Estimate ready below, though we could not save it online right now.'
-                          );
-                        } finally {
-                          setWizSaving(false);
-                        }
-                      }}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-accent text-on-accent font-label text-[14px] font-semibold hover:opacity-95 disabled:opacity-60 cursor-pointer whitespace-nowrap"
-                    >
-                      <Calculator className="w-4 h-4" aria-hidden="true" />
-                      <span>{wizSaving ? 'Saving...' : 'Show My Estimate'}</span>
-                    </button>
-                  </div>
+                  {!showEstimate && (
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setWizStep(2)}
+                        className="px-5 py-2.5 rounded-full border border-light-outline-variant text-light-on-surface font-label text-[14px] font-semibold hover:bg-light-surface-container-low cursor-pointer"
+                      >
+                        Back
+                      </button>
+                      <button
+                        type="button"
+                        disabled={wizSaving}
+                        onClick={async () => {
+                          if (!wizDestInfo) {
+                            setWizStep(1);
+                            setWizStep1Error('Please select a destination first.');
+                            return;
+                          }
+                          setWizError(null);
+                          setWizSaving(true);
+                          try {
+                            await saveEnquiryToFirestore({
+                              source: 'custom-wizard',
+                              name: wizName,
+                              city: departureCity,
+                              email: '',
+                              phone: wizPhone,
+                              destination: wizDestLabel,
+                              vacationType: wizVibe,
+                              travelDate: wizDate,
+                              travelers: wizGuests,
+                              hotelTier: wizTierLabel,
+                              estimatedBudget: `${formatINR(estLow)} – ${formatINR(estHigh)} / person`,
+                              whatsappUrl: wizWaHref,
+                            });
+                          } catch (err) {
+                            setWizError(
+                              isQuotaError(err)
+                                ? 'Daily save quota reached. You can still connect with us on WhatsApp below.'
+                                : 'Your enquiry summary is ready below, though online syncing had a temporary hiccup.'
+                            );
+                          } finally {
+                            setWizSaving(false);
+                            setShowEstimate(true);
+                          }
+                        }}
+                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[14px] font-bold disabled:opacity-60 cursor-pointer whitespace-nowrap shadow-sm"
+                      >
+                        <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                        <span>{wizSaving ? 'Submitting...' : 'Submit Enquiry'}</span>
+                      </button>
+                    </div>
+                  )}
                   {wizError && (
                     <p
                       role="alert"

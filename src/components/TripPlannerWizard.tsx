@@ -4,8 +4,10 @@ import {
   ArrowRight,
   BedDouble,
   Calendar,
+  Check,
   CheckCircle2,
   Compass,
+  ExternalLink,
   Globe2,
   MapPin,
   MessageCircle,
@@ -18,6 +20,7 @@ import {
   Train,
   Users,
   Utensils,
+  X,
 } from 'lucide-react';
 import {
   DOMESTIC_REGIONS,
@@ -31,6 +34,7 @@ import {
 import {
   BRAND_CONTACT,
   buildWhatsAppUrl,
+  capitalizeDestination,
   formatINR,
   formatReadableDate,
   getTodayIso,
@@ -43,6 +47,8 @@ type StepId =
   | 'budget'
   | 'travelDate'
   | 'people'
+  | 'tourAdults'
+  | 'tourChildren'
   | 'mealPlan'
   | 'hotelCategory'
   | 'nights'
@@ -111,6 +117,7 @@ const SERVICE_OPTIONS: ServiceOption[] = [
 ];
 
 const NIGHT_PRESETS = [2, 3, 4, 5, 6, 7];
+const IRCTC_TRAIN_SEARCH_URL = 'https://www.irctc.co.in/nget/train-search';
 
 export function TripPlannerWizard() {
   const todayIso = useMemo(() => getTodayIso(), []);
@@ -128,14 +135,19 @@ export function TripPlannerWizard() {
   const [showSummary, setShowSummary] = useState(false);
   const [direction, setDirection] = useState<'forward' | 'back'>('forward');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [savedNotice, setSavedNotice] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Flow A: Domestic / International Tour
   const [selectedRegion, setSelectedRegion] = useState('');
   const [destination, setDestination] = useState('');
+  const [selectedDestinations, setSelectedDestinations] = useState<string[]>([]);
   const [budgetPerPerson, setBudgetPerPerson] = useState('');
   const [tourDate, setTourDate] = useState(defaultTravelIso);
   const [tourPeople, setTourPeople] = useState(2);
+  const [tourAdults, setTourAdults] = useState(2);
+  const [tourChildren, setTourChildren] = useState(0);
   const [mealPlan, setMealPlan] = useState<MealPlan>(
     '2-time meal (Breakfast & Dinner)'
   );
@@ -167,17 +179,16 @@ export function TripPlannerWizard() {
   const steps = useMemo<StepId[]>(() => {
     if (!service) return [];
     if (service === 'domestic' || service === 'international') {
-      return [
-        'destination',
-        'budget',
-        'travelDate',
-        'people',
+      const list: StepId[] = ['destination', 'budget', 'travelDate', 'people'];
+      if (tourPeople >= 2) list.push('tourAdults', 'tourChildren');
+      list.push(
         'mealPlan',
         'hotelCategory',
         'nights',
         'customization',
-        'flightNeeded',
-      ];
+        'flightNeeded'
+      );
+      return list;
     }
     if (service === 'flight') {
       const list: StepId[] = [
@@ -194,7 +205,7 @@ export function TripPlannerWizard() {
     const list: StepId[] = ['railFrom', 'railTo', 'railDate', 'railTotal'];
     if (railTotal >= 2) list.push('railAdults', 'railChildren');
     return list;
-  }, [service, flightTripType, flightTotal, railTotal]);
+  }, [service, tourPeople, flightTripType, flightTotal, railTotal]);
 
   const currentStepId =
     !showSummary && steps.length > 0 ? steps[stepIndex] : null;
@@ -219,18 +230,67 @@ export function TripPlannerWizard() {
   }, [selectedRegion, destination, tourService]);
 
   const budgetEstimate = useMemo(
-    () => getBudgetEstimate(destination, selectedRegion, tourService),
-    [destination, selectedRegion, tourService]
+    () =>
+      getBudgetEstimate(
+        selectedDestinations[0] || destination,
+        selectedRegion,
+        tourService
+      ),
+    [selectedDestinations, destination, selectedRegion, tourService]
   );
+
+  const toggleDestination = (raw: string) => {
+    const clean = capitalizeDestination(raw);
+    if (!clean) return;
+    setSelectedDestinations((prev) => {
+      const exists = prev.some((d) => d.toLowerCase() === clean.toLowerCase());
+      if (exists) {
+        return prev.filter((d) => d.toLowerCase() !== clean.toLowerCase());
+      }
+      return [...prev, clean];
+    });
+    setErrorMsg(null);
+  };
+
+  const addCustomDestination = (raw: string) => {
+    const parts = raw
+      .split(',')
+      .map((p) => capitalizeDestination(p))
+      .filter(Boolean);
+    if (parts.length === 0) return false;
+    setSelectedDestinations((prev) => {
+      const next = [...prev];
+      for (const item of parts) {
+        if (!next.some((d) => d.toLowerCase() === item.toLowerCase())) {
+          next.push(item);
+        }
+      }
+      return next;
+    });
+    setDestination('');
+    setErrorMsg(null);
+    return true;
+  };
+
+  const removeDestination = (target: string) => {
+    setSelectedDestinations((prev) =>
+      prev.filter((d) => d.toLowerCase() !== target.toLowerCase())
+    );
+  };
 
   const selectService = (next: WizardServiceType) => {
     setErrorMsg(null);
-    setSavedNotice(false);
+    setSubmitError(null);
+    setSubmitted(false);
     setDirection('forward');
     if (next !== service) {
       setSelectedRegion('');
       setDestination('');
+      setSelectedDestinations([]);
       setBudgetPerPerson('');
+      setTourPeople(2);
+      setTourAdults(2);
+      setTourChildren(0);
     }
     setService(next);
     setStepIndex(0);
@@ -243,10 +303,15 @@ export function TripPlannerWizard() {
     setShowSummary(false);
     setDirection('back');
     setErrorMsg(null);
-    setSavedNotice(false);
+    setSubmitError(null);
+    setSubmitted(false);
     setSelectedRegion('');
     setDestination('');
+    setSelectedDestinations([]);
     setBudgetPerPerson('');
+    setTourPeople(2);
+    setTourAdults(2);
+    setTourChildren(0);
     setCustomization('');
     setFlightFrom('');
     setFlightTo('');
@@ -264,6 +329,8 @@ export function TripPlannerWizard() {
 
   const goBack = () => {
     setErrorMsg(null);
+    setSubmitError(null);
+    setSubmitted(false);
     setDirection('back');
     if (showSummary) {
       setShowSummary(false);
@@ -281,6 +348,8 @@ export function TripPlannerWizard() {
     const idx = steps.indexOf(target);
     if (idx === -1) return;
     setErrorMsg(null);
+    setSubmitError(null);
+    setSubmitted(false);
     setDirection('back');
     setShowSummary(false);
     setStepIndex(idx);
@@ -299,6 +368,27 @@ export function TripPlannerWizard() {
   const handleTourTotalChange = (raw: number) => {
     const val = Math.max(1, Math.min(100, Math.round(raw || 1)));
     setTourPeople(val);
+    if (val === 1) {
+      setTourAdults(1);
+      setTourChildren(0);
+    } else {
+      const clampedAdults = Math.min(Math.max(1, tourAdults), val);
+      setTourAdults(clampedAdults);
+      setTourChildren(val - clampedAdults);
+    }
+  };
+
+  const handleTourAdultsChange = (raw: number) => {
+    const val = Math.max(1, Math.min(tourPeople, Math.round(raw || 1)));
+    setTourAdults(val);
+    setTourChildren(tourPeople - val);
+  };
+
+  const handleTourChildrenChange = (raw: number) => {
+    const maxKids = Math.max(0, tourPeople - 1);
+    const val = Math.max(0, Math.min(maxKids, Math.round(raw || 0)));
+    setTourChildren(val);
+    setTourAdults(tourPeople - val);
   };
 
   const handleFlightTotalChange = (raw: number) => {
@@ -357,15 +447,29 @@ export function TripPlannerWizard() {
     if (!currentStepId) return;
 
     switch (currentStepId) {
-      case 'destination':
-        if (!destination.trim() && !selectedRegion.trim()) {
-          setErrorMsg('Please enter or select a destination to continue.');
+      case 'destination': {
+        const pendingParts = destination
+          .split(',')
+          .map((p) => capitalizeDestination(p))
+          .filter(Boolean);
+        const merged = [...selectedDestinations];
+        for (const item of pendingParts) {
+          if (!merged.some((d) => d.toLowerCase() === item.toLowerCase())) {
+            merged.push(item);
+          }
+        }
+        if (merged.length === 0) {
+          setErrorMsg(
+            'Please select one or more tourist places or type a custom destination to continue.'
+          );
           return;
         }
-        if (!destination.trim() && selectedRegion.trim()) {
-          setDestination(selectedRegion.trim());
+        if (pendingParts.length > 0) {
+          setSelectedDestinations(merged);
+          setDestination('');
         }
         break;
+      }
       case 'budget': {
         const numeric = Number(String(budgetPerPerson).replace(/[^\d]/g, ''));
         if (!numeric || numeric < 1000) {
@@ -385,6 +489,10 @@ export function TripPlannerWizard() {
         if (tourPeople < 1) {
           setErrorMsg('Please enter at least 1 traveler.');
           return;
+        }
+        if (tourPeople === 1) {
+          setTourAdults(1);
+          setTourChildren(0);
         }
         break;
       case 'flightFrom':
@@ -474,29 +582,28 @@ export function TripPlannerWizard() {
     if (service === 'domestic' || service === 'international') {
       const label =
         service === 'domestic' ? 'Domestic Tour' : 'International Tour';
-      const displayDest =
-        selectedRegion &&
-        destination.trim() &&
-        !destination.toLowerCase().includes(selectedRegion.toLowerCase())
-          ? `${destination.trim()}, ${selectedRegion}`
-          : destination.trim() || selectedRegion;
+      const displayDest = selectedDestinations.join(', ');
       const numericBudget = Number(String(budgetPerPerson).replace(/[^\d]/g, ''));
       const formattedBudget = numericBudget
         ? `${formatINR(numericBudget)} per person`
         : `${formatINR(budgetEstimate.min)} – ${formatINR(budgetEstimate.max)} per person`;
       const peopleText =
         tourPeople === 1
-          ? '1 Traveler (Solo Traveler)'
-          : `${tourPeople} Travelers`;
+          ? '1 Adult (Solo Traveler)'
+          : `${tourPeople} Travelers (${tourAdults} ${tourAdults === 1 ? 'Adult' : 'Adults'}, ${tourChildren} ${tourChildren === 1 ? 'Child' : 'Children'})`;
       const stayText = `${nights} ${nights === 1 ? 'Night' : 'Nights'} / ${nights + 1} Days`;
       const customText = customization.trim() || 'None (Standard curated itinerary)';
 
       const rows: { label: string; value: string; step: StepId }[] = [
         { label: 'Service Type', value: label, step: 'destination' },
-        { label: 'Destination', value: displayDest, step: 'destination' },
+        {
+          label: selectedDestinations.length > 1 ? 'Destinations' : 'Destination',
+          value: displayDest,
+          step: 'destination',
+        },
         { label: 'Approx. Budget', value: formattedBudget, step: 'budget' },
         { label: 'Travel Date', value: formatReadableDate(tourDate), step: 'travelDate' },
-        { label: 'No. of People', value: peopleText, step: 'people' },
+        { label: 'Travelers', value: peopleText, step: 'people' },
         { label: 'Meal Plan', value: mealPlan, step: 'mealPlan' },
         { label: 'Hotel Category', value: hotelCategory, step: 'hotelCategory' },
         { label: 'Duration', value: stayText, step: 'nights' },
@@ -584,6 +691,11 @@ export function TripPlannerWizard() {
       { label: 'To Station', value: railTo.trim(), step: 'railTo' },
       { label: 'Date of Travel', value: formatReadableDate(railDate), step: 'railDate' },
       { label: 'Travelers', value: travelersLabel, step: 'railTotal' },
+      {
+        label: 'Availability',
+        value: 'Train availability to be verified by team',
+        step: 'railDate',
+      },
     ];
 
     const whatsappMessage = [
@@ -595,6 +707,7 @@ export function TripPlannerWizard() {
       `• To Station: ${railTo.trim()}`,
       `• Date of Travel: ${formatReadableDate(railDate)}`,
       `• Total Travelers: ${travelersLabel}`,
+      `• Availability: Train availability to be verified by team`,
       '',
       `Please share train availability and booking details.`,
     ].join('\n');
@@ -602,12 +715,13 @@ export function TripPlannerWizard() {
     return { rows, whatsappMessage };
   }, [
     service,
-    selectedRegion,
-    destination,
+    selectedDestinations,
     budgetPerPerson,
     budgetEstimate,
     tourDate,
     tourPeople,
+    tourAdults,
+    tourChildren,
     mealPlan,
     hotelCategory,
     nights,
@@ -635,53 +749,63 @@ export function TripPlannerWizard() {
     [summaryData.whatsappMessage]
   );
 
-  const handleConfirmLogLead = () => {
-    setSavedNotice(true);
-    if (!service) return;
+  const handleSubmitEnquiry = async () => {
+    if (!service || isSubmitting) return;
+    setSubmitError(null);
+    setIsSubmitting(true);
 
     const isTour = service === 'domestic' || service === 'international';
     const numericBudget = Number(String(budgetPerPerson).replace(/[^\d]/g, ''));
+    const multiDest = selectedDestinations.join(', ');
 
-    void saveEnquiryToFirestore({
-      source: 'custom-wizard',
-      name: service === 'flight' ? flightName.trim() : '',
-      city:
-        service === 'flight'
-          ? flightFrom.trim()
-          : service === 'railway'
-            ? railFrom.trim()
-            : '',
-      email: '',
-      phone: '',
-      destination: isTour
-        ? destination.trim() || selectedRegion || 'Custom Destination'
-        : service === 'flight'
-          ? `${flightFrom.trim()} → ${flightTo.trim()}`
-          : `${railFrom.trim()} → ${railTo.trim()}`,
-      vacationType:
-        service === 'domestic'
-          ? 'Domestic Tour'
-          : service === 'international'
-            ? 'International Tour'
-            : service === 'flight'
-              ? `Flight Ticket (${flightTripType})`
-              : 'Railway Ticket',
-      travelDate: isTour
-        ? tourDate
-        : service === 'flight'
-          ? flightDate
-          : railDate,
-      travelers: isTour
-        ? tourPeople
-        : service === 'flight'
-          ? flightTotal
-          : railTotal,
-      hotelTier: isTour ? `${hotelCategory} · ${mealPlan.slice(0, 12)}` : '',
-      estimatedBudget: isTour && numericBudget ? formatINR(numericBudget) : '',
-      whatsappUrl,
-    }).catch(() => {
-      // Non-blocking: WhatsApp link still opens cleanly for the client.
-    });
+    try {
+      await saveEnquiryToFirestore({
+        source: 'custom-wizard',
+        name: service === 'flight' ? flightName.trim() : '',
+        city:
+          service === 'flight'
+            ? flightFrom.trim()
+            : service === 'railway'
+              ? railFrom.trim()
+              : '',
+        email: '',
+        phone: '',
+        destination: isTour
+          ? multiDest
+          : service === 'flight'
+            ? `${flightFrom.trim()} → ${flightTo.trim()}`
+            : `${railFrom.trim()} → ${railTo.trim()}`,
+        vacationType:
+          service === 'domestic'
+            ? 'Domestic Tour'
+            : service === 'international'
+              ? 'International Tour'
+              : service === 'flight'
+                ? `Flight Ticket (${flightTripType})`
+                : 'Railway Ticket',
+        travelDate: isTour
+          ? tourDate
+          : service === 'flight'
+            ? flightDate
+            : railDate,
+        travelers: isTour
+          ? tourPeople
+          : service === 'flight'
+            ? flightTotal
+            : railTotal,
+        hotelTier: isTour ? `${hotelCategory} · ${mealPlan.slice(0, 12)}` : '',
+        estimatedBudget: isTour && numericBudget ? formatINR(numericBudget) : '',
+        whatsappUrl,
+      });
+    } catch {
+      // Enquiry confirmation still displays on-page cleanly; warn subtly if offline.
+      setSubmitError(
+        'Your enquiry is ready below, though online syncing had a temporary hiccup.'
+      );
+    } finally {
+      setIsSubmitting(false);
+      setSubmitted(true);
+    }
   };
 
   const animClass =
@@ -823,11 +947,11 @@ export function TripPlannerWizard() {
                     Where would you like to travel?
                   </h3>
                   <p className="font-body text-[14px] text-light-on-surface-variant mt-1">
-                    Type or choose a{' '}
+                    Choose one or more top tourist places from any{' '}
                     {tourService === 'domestic'
                       ? 'State / Union Territory'
-                      : 'country'}{' '}
-                    to see top tourist places instantly.
+                      : 'country'}
+                    , or add your own custom destinations.
                   </p>
                 </div>
 
@@ -835,50 +959,64 @@ export function TripPlannerWizard() {
                   <label className="flex flex-col gap-1.5">
                     <span className="font-label text-[12px] font-semibold text-light-on-surface">
                       {tourService === 'domestic'
-                        ? 'Search / Enter Destination'
-                        : 'Search / Enter Country or City'}
+                        ? 'Search / Add Custom Destination'
+                        : 'Search / Add Custom Country or City'}
                     </span>
-                    <div className="relative">
-                      <MapPin
-                        className="w-4 h-4 text-antique-gold absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                        aria-hidden="true"
-                      />
-                      <input
-                        type="text"
-                        value={destination}
-                        onChange={(e) => {
-                          setDestination(e.target.value);
-                          setErrorMsg(null);
-                          const match = matchRegionGuide(
-                            e.target.value,
-                            tourService
-                          );
-                          if (match) setSelectedRegion(match.name);
-                          else if (!e.target.value.trim()) setSelectedRegion('');
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') handleNext();
-                        }}
-                        placeholder={
-                          tourService === 'domestic'
-                            ? 'e.g., Himachal Pradesh, Kerala, Goa...'
-                            : 'e.g., Bali, Dubai, Thailand...'
-                        }
-                        className="w-full rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-3.5 py-3 font-body text-[15px] text-light-on-surface focus:border-temple-teal focus:outline-none"
-                      />
+                    <div className="flex items-stretch gap-2">
+                      <div className="relative flex-1">
+                        <MapPin
+                          className="w-4 h-4 text-antique-gold absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                        <input
+                          type="text"
+                          value={destination}
+                          onChange={(e) => {
+                            const nextVal = e.target.value;
+                            setDestination(nextVal);
+                            setErrorMsg(null);
+                            const match = matchRegionGuide(nextVal, tourService);
+                            if (match) setSelectedRegion(match.name);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              if (destination.trim()) {
+                                addCustomDestination(destination);
+                              } else {
+                                handleNext();
+                              }
+                            }
+                          }}
+                          placeholder={
+                            tourService === 'domestic'
+                              ? 'e.g., Himachal Pradesh, Manali...'
+                              : 'e.g., Bali, Australia, Dubai...'
+                          }
+                          className="w-full rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-3.5 py-3 font-body text-[15px] text-light-on-surface focus:border-temple-teal focus:outline-none"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => addCustomDestination(destination)}
+                        disabled={!destination.trim()}
+                        className="inline-flex items-center gap-1 px-4 rounded-lg bg-temple-teal text-light-on-primary font-label text-[13px] font-semibold hover:bg-antique-gold disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" aria-hidden="true" />
+                        <span>Add</span>
+                      </button>
                     </div>
                   </label>
 
                   <label className="flex flex-col gap-1.5">
                     <span className="font-label text-[12px] font-semibold text-light-on-surface">
-                      Or select from dropdown
+                      Browse top places by{' '}
+                      {tourService === 'domestic' ? 'State / UT' : 'Country'}
                     </span>
                     <select
                       value={selectedRegion}
                       onChange={(e) => {
-                        const val = e.target.value;
-                        setSelectedRegion(val);
-                        setDestination(val);
+                        setSelectedRegion(e.target.value);
                         setErrorMsg(null);
                       }}
                       className="w-full rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-3 font-body text-[15px] text-light-on-surface focus:border-temple-teal focus:outline-none"
@@ -897,10 +1035,47 @@ export function TripPlannerWizard() {
                   </label>
                 </div>
 
+                {/* Selected Destinations Chip Strip */}
+                {selectedDestinations.length > 0 && (
+                  <div className="rounded-xl bg-temple-teal/5 border border-temple-teal/20 p-3.5 flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-label text-[12px] font-semibold text-temple-teal">
+                        Selected destinations ({selectedDestinations.length}):
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDestinations([])}
+                        className="font-label text-[11.5px] font-semibold text-light-on-surface-variant hover:text-temple-teal underline cursor-pointer"
+                      >
+                        Clear all
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedDestinations.map((place) => (
+                        <span
+                          key={place}
+                          className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full bg-antique-gold text-on-antique-gold font-label text-[12.5px] font-semibold shadow-sm"
+                        >
+                          <span>{place}</span>
+                          <button
+                            type="button"
+                            onClick={() => removeDestination(place)}
+                            aria-label={`Remove ${place}`}
+                            className="w-4 h-4 rounded-full hover:bg-black/15 flex items-center justify-center cursor-pointer"
+                          >
+                            <X className="w-3 h-3" aria-hidden="true" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Quick Region Pills */}
                 <div className="flex flex-col gap-2">
                   <span className="font-label text-[12px] font-semibold text-light-on-surface-variant">
-                    Quick picks:
+                    Browse popular{' '}
+                    {tourService === 'domestic' ? 'States / UTs' : 'countries'}:
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {regionList.slice(0, 9).map((r) => {
@@ -911,7 +1086,6 @@ export function TripPlannerWizard() {
                           type="button"
                           onClick={() => {
                             setSelectedRegion(r.name);
-                            setDestination(r.name);
                             setErrorMsg(null);
                           }}
                           className={`px-3.5 py-1.5 rounded-full font-label text-[12.5px] font-semibold border transition-colors cursor-pointer ${
@@ -927,37 +1101,44 @@ export function TripPlannerWizard() {
                   </div>
                 </div>
 
-                {/* Contextual Top Tourist Places Chips */}
+                {/* Contextual Top Tourist Places Multi-Select Pills */}
                 {matchedRegion && (
                   <div className="rounded-xl bg-light-surface-container-low border border-antique-gold/50 p-4 flex flex-col gap-2.5 animate-fade-in">
                     <div className="flex items-center gap-2 text-temple-teal">
                       <Sparkles className="w-4 h-4 text-antique-gold" aria-hidden="true" />
                       <span className="font-label text-[13px] font-semibold">
-                        Top tourist places in {matchedRegion.name} — tap to pick one:
+                        Top tourist places in {matchedRegion.name} — select one or more:
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {matchedRegion.spots.map((spot) => {
-                        const picked =
-                          destination.toLowerCase() === spot.toLowerCase();
+                        const picked = selectedDestinations.some(
+                          (d) => d.toLowerCase() === spot.toLowerCase()
+                        );
                         return (
                           <button
                             key={spot}
                             type="button"
-                            onClick={() => {
-                              setDestination(`${spot}, ${matchedRegion.name}`);
-                              setErrorMsg(null);
-                            }}
-                            className={`px-3.5 py-1.5 rounded-full font-label text-[12.5px] font-semibold border transition-all cursor-pointer ${
-                              picked ||
-                              destination
-                                .toLowerCase()
-                                .startsWith(spot.toLowerCase())
+                            aria-pressed={picked}
+                            onClick={() => toggleDestination(spot)}
+                            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full font-label text-[12.5px] font-semibold border transition-all cursor-pointer ${
+                              picked
                                 ? 'bg-antique-gold text-on-antique-gold border-antique-gold shadow-sm'
                                 : 'bg-light-surface-container-lowest text-temple-teal border-antique-gold/40 hover:border-antique-gold hover:bg-antique-gold/10'
                             }`}
                           >
-                            {spot}
+                            <span
+                              className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
+                                picked
+                                  ? 'bg-light-on-primary border-light-on-primary text-antique-gold'
+                                  : 'border-antique-gold/60 bg-transparent'
+                              }`}
+                            >
+                              {picked && (
+                                <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />
+                              )}
+                            </span>
+                            <span>{spot}</span>
                           </button>
                         );
                       })}
@@ -986,7 +1167,7 @@ export function TripPlannerWizard() {
                   <div>
                     <p className="font-label text-[11px] font-semibold uppercase tracking-wider text-antique-gold">
                       Estimated Budget Range for{' '}
-                      {destination.trim() || selectedRegion || 'your trip'}
+                      {selectedDestinations.join(', ') || 'your trip'}
                     </p>
                     <p className="font-headline text-[26px] font-bold mt-0.5 tabular-nums">
                       {formatINR(budgetEstimate.min)} –{' '}
@@ -1141,12 +1322,105 @@ export function TripPlannerWizard() {
                   </div>
                 </div>
 
-                {tourPeople === 1 && (
+                {tourPeople === 1 ? (
                   <p className="inline-flex items-center gap-2 self-start px-4 py-2 rounded-full bg-antique-gold/15 border border-antique-gold/45 font-label text-[13px] font-semibold text-temple-teal">
                     <Users className="w-4 h-4 text-antique-gold" aria-hidden="true" />
-                    <span>Recorded as Solo Traveler (1 Adult) — no split needed.</span>
+                    <span>Recorded as 1 Adult (Solo Traveler) — Adults &amp; Children split skipped.</span>
+                  </p>
+                ) : (
+                  <p className="font-body text-[13.5px] text-light-on-surface-variant">
+                    Next, you will specify the <strong>No. of Adults</strong> and{' '}
+                    <strong>No. of Children</strong>.
                   </p>
                 )}
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW A: TOUR ADULTS (ONLY IF 2+) */}
+            {currentStepId === 'tourAdults' && (
+              <div key="tourAdults" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Group Size · Adults (Total: {tourPeople})
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    No. of Adults?
+                  </h3>
+                </div>
+
+                <div className="inline-flex items-center self-start rounded-xl border-2 border-light-outline-variant bg-light-surface-container-lowest p-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleTourAdultsChange(tourAdults - 1)}
+                    aria-label="Decrease adults"
+                    className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                  >
+                    <Minus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <span className="w-16 text-center font-headline text-[24px] font-bold text-temple-teal tabular-nums">
+                    {tourAdults}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleTourAdultsChange(tourAdults + 1)}
+                    aria-label="Increase adults"
+                    className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <p className="font-body text-[13px] text-light-on-surface-variant">
+                  Auto-remaining children: <strong>{tourChildren}</strong>
+                </p>
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW A: TOUR CHILDREN (ONLY IF 2+) */}
+            {currentStepId === 'tourChildren' && (
+              <div key="tourChildren" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Group Size · Children (Total: {tourPeople})
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    No. of Children?
+                  </h3>
+                </div>
+
+                <div className="inline-flex items-center self-start rounded-xl border-2 border-light-outline-variant bg-light-surface-container-lowest p-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleTourChildrenChange(tourChildren - 1)}
+                    aria-label="Decrease children"
+                    className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                  >
+                    <Minus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <span className="w-16 text-center font-headline text-[24px] font-bold text-temple-teal tabular-nums">
+                    {tourChildren}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleTourChildrenChange(tourChildren + 1)}
+                    aria-label="Increase children"
+                    className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <p className="font-body text-[13px] text-light-on-surface-variant">
+                  Total split: <strong>{tourAdults}</strong>{' '}
+                  {tourAdults === 1 ? 'Adult' : 'Adults'} +{' '}
+                  <strong>{tourChildren}</strong>{' '}
+                  {tourChildren === 1 ? 'Child' : 'Children'} ={' '}
+                  <strong>{tourPeople}</strong>
+                </p>
 
                 <StepFooter errorMsg={errorMsg} onNext={handleNext} />
               </div>
@@ -1907,6 +2181,22 @@ export function TripPlannerWizard() {
                   className="w-full max-w-xs rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-4 py-3 font-body text-[15px] text-light-on-surface tabular-nums focus:border-temple-teal focus:outline-none"
                 />
 
+                <div className="rounded-xl bg-light-surface-container-low border border-antique-gold/45 p-4 flex flex-col gap-3 max-w-xl">
+                  <p className="font-body text-[13.5px] text-light-on-surface-variant leading-relaxed">
+                    Live train availability and seat confirmation for your selected route &amp; date will be verified by our Traveyto Divine Moments team.
+                  </p>
+                  <a
+                    href={IRCTC_TRAIN_SEARCH_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 self-start px-4 py-2 rounded-full border-2 border-temple-teal text-temple-teal hover:bg-temple-teal hover:text-light-on-primary font-label text-[13px] font-semibold transition-colors whitespace-nowrap"
+                  >
+                    <Train className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Check Live Trains on IRCTC</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
+
                 <StepFooter errorMsg={errorMsg} onNext={handleNext} />
               </div>
             )}
@@ -2076,14 +2366,14 @@ export function TripPlannerWizard() {
               </div>
             )}
 
-            {/* FINAL STEP: BOOKING SUMMARY & WHATSAPP CONFIRMATION */}
-            {showSummary && service && (
+            {/* FINAL STEP: BOOKING SUMMARY & ON-PAGE SUBMIT */}
+            {showSummary && service && !submitted && (
               <div key="summary" className={`${animClass} flex flex-col gap-6`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <p className="inline-flex items-center gap-1.5 font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
                       <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                      <span>Ready to Confirm</span>
+                      <span>Review &amp; Submit</span>
                     </p>
                     <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
                       Your Booking Summary
@@ -2126,6 +2416,24 @@ export function TripPlannerWizard() {
                   ))}
                 </dl>
 
+                {service === 'railway' && (
+                  <div className="rounded-xl bg-light-surface-container-low border border-antique-gold/45 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p className="font-body text-[13px] text-light-on-surface-variant">
+                      Want to check live train options for your route before submitting?
+                    </p>
+                    <a
+                      href={IRCTC_TRAIN_SEARCH_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 self-start sm:self-center px-4 py-2 rounded-full border-2 border-temple-teal text-temple-teal hover:bg-temple-teal hover:text-light-on-primary font-label text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <Train className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Check Live Trains on IRCTC</span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    </a>
+                  </div>
+                )}
+
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
                   <button
                     type="button"
@@ -2135,26 +2443,98 @@ export function TripPlannerWizard() {
                     Start Another Booking
                   </button>
 
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={handleConfirmLogLead}
-                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[15px] font-bold shadow-md transition-colors whitespace-nowrap"
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={handleSubmitEnquiry}
+                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[15px] font-bold shadow-md disabled:opacity-60 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
                   >
-                    <MessageCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
-                    <span>Confirm &amp; Send on WhatsApp</span>
-                  </a>
+                    <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    <span>{isSubmitting ? 'Submitting...' : 'Submit Enquiry'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* POST-SUBMIT CONFIRMATION & OPTIONAL WHATSAPP PROMPT */}
+            {showSummary && service && submitted && (
+              <div
+                key="submitted-confirmation"
+                role="status"
+                className={`${animClass} flex flex-col gap-6`}
+              >
+                <div className="rounded-xl bg-temple-teal text-light-on-primary p-6 border-2 border-antique-gold flex flex-col items-center text-center gap-2.5">
+                  <span className="w-12 h-12 rounded-full bg-antique-gold text-on-antique-gold flex items-center justify-center shadow-sm">
+                    <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+                  </span>
+                  <h3 className="font-headline text-[24px] sm:text-[26px] font-bold text-light-on-primary">
+                    Enquiry Submitted
+                  </h3>
+                  <p className="font-body text-[14.5px] text-light-on-primary/90 max-w-lg leading-relaxed">
+                    Thank you! Your enquiry has been submitted successfully. Our Traveyto Divine Moments team will reach out to you shortly.
+                  </p>
                 </div>
 
-                {savedNotice && (
+                {submitError && (
                   <p
-                    role="status"
-                    className="rounded-lg bg-light-success-container text-light-on-success-container px-4 py-2.5 font-body text-[13px] text-center"
+                    role="alert"
+                    className="rounded-lg bg-light-error/10 border border-light-error/30 px-4 py-2.5 font-body text-[13px] text-light-error text-center"
                   >
-                    WhatsApp chat opened with your complete summary for {BRAND_CONTACT.phoneDisplay}. Just hit <strong>Send</strong>!
+                    {submitError}
                   </p>
                 )}
+
+                <dl className="divide-y divide-light-outline-variant rounded-xl border border-antique-gold/45 bg-light-surface-container-low/60 overflow-hidden">
+                  {summaryData.rows.map((row) => (
+                    <div
+                      key={row.label}
+                      className="px-4 sm:px-5 py-3 flex items-start justify-between gap-4"
+                    >
+                      <dt className="font-label text-[12.5px] font-semibold text-light-on-surface-variant shrink-0">
+                        {row.label}
+                      </dt>
+                      <dd className="font-body text-[14px] font-semibold text-temple-teal text-right">
+                        {row.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <div className="rounded-xl bg-light-surface-container-lowest border-2 border-antique-gold/50 p-5 sm:p-6 flex flex-col items-center text-center gap-4">
+                  <p className="font-headline text-[19px] sm:text-[21px] font-bold text-temple-teal">
+                    Would you like to connect with us on WhatsApp as well?
+                  </p>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto">
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[14px] font-bold shadow-sm transition-colors whitespace-nowrap"
+                    >
+                      <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Yes, Connect on WhatsApp</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={resetAll}
+                      className="px-6 py-3 rounded-full border-2 border-light-outline-variant text-temple-teal font-label text-[14px] font-semibold hover:border-temple-teal transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      No, Thanks
+                    </button>
+                  </div>
+                  {service === 'railway' && (
+                    <a
+                      href={IRCTC_TRAIN_SEARCH_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border-2 border-temple-teal text-temple-teal hover:bg-temple-teal hover:text-light-on-primary font-label text-[13px] font-semibold transition-colors whitespace-nowrap"
+                    >
+                      <Train className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Check Live Trains on IRCTC</span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
               </div>
             )}
           </div>

@@ -150,3 +150,240 @@
 .animate-step-back {
   animation: wizard-step-in-left 280ms cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* Seasonal Christmas & New Year Pure CSS Animations */
+@keyframes festive-snow-fall {
+  0% {
+    transform: translate3d(0, -24px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 18px), 52vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(0, 108vh, 0) rotate(360deg);
+  }
+}
+
+.festive-snowflake {
+  animation-name: festive-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes festive-sleigh-glide {
+  0% {
+    transform: translate3d(-320px, 120px, 0);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(115vw, -108vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes festive-sleigh-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes festive-santa-breathe {
+  0%,
+  100% {
+    transform: translateX(0px) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translateX(2.5px) rotate(1.5deg) scale(1.02);
+  }
+}
+
+@keyframes festive-santa-blink {
+  0%,
+  44%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.1);
+  }
+}
+
+.festive-sleigh-track {
+  animation: festive-sleigh-glide 20s ease-in-out 1 forwards;
+}
+
+.festive-sleigh-bob {
+  animation: festive-sleigh-bob 3.2s ease-in-out infinite;
+}
+
+/* Multi-part Reindeer Gallop, Out-of-Phase Bob, Waving Santa & Sparkle Trail */
+@keyframes festive-leg-stride-front {
+  0%,
+  100% {
+    transform: rotate(-28deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes festive-leg-stride-back {
+  0%,
+  100% {
+    transform: rotate(26deg);
+  }
+  50% {
+    transform: rotate(-24deg);
+  }
+}
+
+@keyframes festive-reindeer-bob {
+  0%,
+  100% {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(4px) rotate(2deg);
+  }
+}
+
+@keyframes festive-cart-pitch {
+  0%,
+  100% {
+    transform: translateY(3px) rotate(1deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(-1.5deg);
+  }
+}
+
+@keyframes festive-santa-wave {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes festive-sparkle-trail {
+  0% {
+    opacity: 0.9;
+    transform: translate(0px, 0px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-26px, 10px) scale(0.35);
+  }
+}
+
+@keyframes festive-rudolph-glow {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.25);
+  }
+}
+
+.festive-leg-front,
+.festive-leg-back,
+.festive-santa-wave {
+  transform-origin: 0px 0px;
+}
+
+.festive-leg-front {
+  animation: festive-leg-stride-front 0.68s ease-in-out infinite;
+}
+
+.festive-leg-back {
+  animation: festive-leg-stride-back 0.68s ease-in-out infinite;
+}
+
+.festive-reindeer-bob {
+  animation: festive-reindeer-bob 1.36s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.festive-reindeer-bob.r1,
+.festive-leg-front.r1,
+.festive-leg-back.r1 {
+  animation-delay: -0.18s;
+}
+
+.festive-reindeer-bob.r2,
+.festive-leg-front.r2,
+.festive-leg-back.r2 {
+  animation-delay: -0.38s;
+}
+
+.festive-reindeer-bob.r3,
+.festive-leg-front.r3,
+.festive-leg-back.r3 {
+  animation-delay: 0s;
+}
+
+.festive-cart-pitch {
+  animation: festive-cart-pitch 1.36s ease-in-out -0.58s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.festive-reins-sway {
+  animation: festive-cart-pitch 1.36s ease-in-out -0.4s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.festive-santa-wave {
+  animation: festive-santa-wave 1.15s ease-in-out infinite;
+}
+
+.festive-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: festive-sparkle-trail 1.4s ease-out infinite;
+}
+
+.festive-sparkle.s1 { animation-delay: 0s; }
+.festive-sparkle.s2 { animation-delay: -0.32s; }
+.festive-sparkle.s3 { animation-delay: -0.68s; }
+.festive-sparkle.s4 { animation-delay: -1.02s; }
+.festive-sparkle.s5 { animation-delay: -1.25s; }
+
+.festive-rudolph-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: festive-rudolph-glow 1.2s ease-in-out infinite;
+}
+
+.festive-santa-breathe {
+  animation: festive-santa-breathe 4.4s ease-in-out infinite;
+}
+
+.festive-santa-blink {
+  animation: festive-santa-blink 5.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-overlays {
+    display: none;
+  }
+}
+

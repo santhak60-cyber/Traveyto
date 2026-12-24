@@ -30,6 +30,21 @@ export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${BRAND_CONTACT.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
+export function capitalizeDestination(raw: string): string {
+  const cleaned = raw.trim().replace(/\s+/g, ' ');
+  if (!cleaned) return '';
+  return cleaned
+    .split(' ')
+    .map((word) => {
+      if (!word) return '';
+      if (word.length <= 3 && word === word.toUpperCase() && /^[A-Z]+$/.test(word)) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    })
+    .join(' ');
+}
+
 export function generateBookingRef(): string {
   const year = new Date().getFullYear();
   const num = Math.floor(1000 + Math.random() * 9000);

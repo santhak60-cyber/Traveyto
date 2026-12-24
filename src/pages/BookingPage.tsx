@@ -255,8 +255,6 @@ export function BookingPage({ prefill, onNavigate }: BookingPageProps) {
     notes,
   ]);
 
-  const waHref = buildWhatsAppUrl(waMessage);
-
   const toggleItem = (
     item: string,
     current: string[],
@@ -981,28 +979,13 @@ export function BookingPage({ prefill, onNavigate }: BookingPageProps) {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-accent text-on-accent font-label text-[14px] font-semibold hover:opacity-95 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[14px] font-bold active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer shadow-sm"
                     >
                       <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>
-                        {isSubmitting
-                          ? 'Saving Request...'
-                          : 'Submit Booking Request'}
+                        {isSubmitting ? 'Submitting...' : 'Submit Enquiry'}
                       </span>
                     </button>
-
-                    <a
-                      href={waHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-primary font-label text-[14px] font-semibold hover:bg-light-surface-container transition-colors"
-                    >
-                      <MessageCircle
-                        className="w-4 h-4 text-whatsapp shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>Send Details on WhatsApp</span>
-                    </a>
                   </div>
 
                   <div className="pt-3 border-t border-light-outline-variant flex flex-col gap-2 font-body text-[12px] text-light-on-surface-variant">
@@ -1133,48 +1116,53 @@ export function BookingPage({ prefill, onNavigate }: BookingPageProps) {
               </button>
             </div>
 
-            <p className="font-body text-[14px] text-light-on-surface-variant leading-relaxed">
-              Your trip enquiry has been saved. Tap below to send your details directly to Traveyto’s trip desk on WhatsApp ({BRAND_CONTACT.phoneDisplay}) for availability and a custom quote.
+            <p className="font-body text-[14px] text-light-on-surface leading-relaxed">
+              Thank you! Your enquiry has been submitted successfully. Our Traveyto Divine Moments team will reach out to you shortly.
             </p>
 
-            <div className="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-2 font-body text-[13px]">
+            <div className="rounded-lg bg-light-surface-container-low border border-antique-gold/45 p-4 flex flex-col gap-2 font-body text-[13px]">
               <div className="flex justify-between gap-2">
                 <span className="text-light-on-surface-variant">Package</span>
-                <span className="font-label font-semibold text-light-on-surface text-right">
+                <span className="font-label font-semibold text-temple-teal text-right">
                   {confirmation.packageTitle}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-light-on-surface-variant">Departure</span>
-                <span className="font-label font-semibold text-light-on-surface tabular-nums">
+                <span className="font-label font-semibold text-temple-teal tabular-nums">
                   {confirmation.departureDate}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-light-on-surface-variant">Travelers</span>
-                <span className="font-label font-semibold text-light-on-surface tabular-nums">
+                <span className="font-label font-semibold text-temple-teal tabular-nums">
                   {confirmation.travelersText}
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-1">
-              <a
-                href={confirmation.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-whatsapp text-on-whatsapp font-label text-[14px] font-semibold hover:opacity-95"
-              >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                <span>Send Request on WhatsApp</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => setConfirmation(null)}
-                className="px-5 py-3 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-[14px] font-semibold hover:bg-light-surface-container-low cursor-pointer"
-              >
-                Back to Form
-              </button>
+            <div className="flex flex-col gap-3 pt-1">
+              <p className="font-label text-[14px] font-bold text-temple-teal text-center">
+                Would you like to connect with us on WhatsApp as well?
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <a
+                  href={confirmation.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[14px] font-bold transition-colors whitespace-nowrap"
+                >
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  <span>Yes, Connect on WhatsApp</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setConfirmation(null)}
+                  className="px-5 py-3 rounded-full border-2 border-light-outline-variant bg-light-surface-container-lowest text-temple-teal font-label text-[14px] font-semibold hover:border-temple-teal transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  No, Thanks
+                </button>
+              </div>
             </div>
           </div>
         </div>

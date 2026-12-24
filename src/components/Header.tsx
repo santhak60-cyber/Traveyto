@@ -3,10 +3,12 @@ import { Menu, MessageCircle, X } from 'lucide-react';
 import { PageRoute } from '../types';
 import { BRAND_CONTACT, buildWhatsAppUrl } from '../utils/format';
 import { TraveytoLogo } from './TraveytoLogo';
+import { SantaHatIcon } from './FestiveDecorations';
 
 interface HeaderProps {
   currentRoute: PageRoute;
   onNavigate: (route: PageRoute, sectionId?: string) => void;
+  festiveActive?: boolean;
 }
 
 const NAV_ITEMS: { label: string; route: PageRoute; sectionId?: string }[] = [
@@ -17,7 +19,11 @@ const NAV_ITEMS: { label: string; route: PageRoute; sectionId?: string }[] = [
   { label: 'Contact', route: 'home', sectionId: 'enquiry-section' },
 ];
 
-export function Header({ currentRoute, onNavigate }: HeaderProps) {
+export function Header({
+  currentRoute,
+  onNavigate,
+  festiveActive = false,
+}: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -51,7 +57,13 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
             <TraveytoLogo className="w-12 h-12 shrink-0" />
             <div className="flex flex-col">
               <span className="font-headline text-[21px] font-bold tracking-tight text-light-primary whitespace-nowrap shrink-0 leading-tight">
-                {BRAND_CONTACT.name}
+                <span className="relative inline-block">
+                  {festiveActive && (
+                    <SantaHatIcon className="absolute -top-[10px] -left-[9px] w-[20px] h-[17px] sm:-top-[11px] sm:-left-[10px] sm:w-[22px] sm:h-[18px] -rotate-[18deg]" />
+                  )}
+                  {BRAND_CONTACT.name.charAt(0)}
+                </span>
+                {BRAND_CONTACT.name.slice(1)}
               </span>
               <span className="font-label text-[10.5px] font-medium text-antique-gold tracking-wide whitespace-nowrap leading-tight hidden sm:block">
                 {BRAND_CONTACT.tagline}

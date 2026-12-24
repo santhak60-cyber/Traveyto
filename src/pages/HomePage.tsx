@@ -2,6 +2,7 @@ import { FormEvent, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
+  CheckCircle2,
   Compass,
   Headphones,
   Mail,
@@ -27,7 +28,9 @@ import {
 import {
   BRAND_CONTACT,
   buildWhatsAppUrl,
+  capitalizeDestination,
   formatINR,
+  formatReadableDate,
   getTodayIso,
 } from '../utils/format';
 import { SafeImage } from '../components/SafeImage';
@@ -73,7 +76,7 @@ export function HomePage({
   const [eqCity, setEqCity] = useState('');
   const [eqEmail, setEqEmail] = useState('');
   const [eqPhone, setEqPhone] = useState('');
-  const [eqDest, setEqDest] = useState('Kullu–Manali Volvo Tour');
+  const [eqDest, setEqDest] = useState('');
   const todayIso = useMemo(() => getTodayIso(), []);
   const [eqDate, setEqDate] = useState('2027-01-15');
   const [eqPeople, setEqPeople] = useState('2');
@@ -81,6 +84,17 @@ export function HomePage({
   const [eqSubmitted, setEqSubmitted] = useState(false);
   const [eqSaving, setEqSaving] = useState(false);
   const [eqError, setEqError] = useState<string | null>(null);
+  const [eqSnapshot, setEqSnapshot] = useState<{
+    name: string;
+    city: string;
+    email: string;
+    phone: string;
+    destination: string;
+    vacationType: string;
+    travelDate: string;
+    travelers: string;
+    waUrl: string;
+  } | null>(null);
 
   const filteredTours = useMemo(() => {
     const list = FEATURED_PACKAGES.filter((pkg) => {
@@ -110,34 +124,35 @@ export function HomePage({
     setSortBy('popular');
   };
 
-  const eqWaUrl = useMemo(() => {
-    if (!eqSubmitted) return null;
-    const message = [
-      'Namaste Traveyto! I would like to plan a trip:',
-      `• Name: ${eqName.trim() || 'Traveler'}${eqCity.trim() ? ` (${eqCity.trim()})` : ''}`,
-      `• Destination: ${eqDest}`,
-      `• Vacation Type: ${eqType}`,
-      `• Travel Date: ${eqDate || 'Flexible'}`,
-      `• Travelers: ${eqPeople}`,
-      eqPhone.trim() ? `• Phone: ${eqPhone.trim()}` : null,
-      eqEmail.trim() ? `• Email: ${eqEmail.trim()}` : null,
-    ]
-      .filter(Boolean)
-      .join('\n');
-    return buildWhatsAppUrl(message);
-  }, [eqSubmitted, eqName, eqCity, eqDest, eqType, eqDate, eqPeople, eqPhone, eqEmail]);
+  const resetHomeEnquiry = () => {
+    setEqSubmitted(false);
+    setEqSnapshot(null);
+    setEqError(null);
+    setEqName('');
+    setEqCity('');
+    setEqEmail('');
+    setEqPhone('');
+    setEqDest('');
+    setEqPeople('2');
+    setEqType('Family Trip');
+  };
 
   const handleEnquirySubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (eqSaving) return;
+    if (!eqDest.trim()) {
+      setEqError('Please choose a travel destination before submitting.');
+      return;
+    }
     setEqError(null);
     setEqSaving(true);
+    const cleanDest = capitalizeDestination(eqDest);
     const message = [
-      'Namaste Traveyto! I would like to plan a trip:',
+      'Namaste Traveyto Divine Moments! I would like to plan a trip:',
       `• Name: ${eqName.trim() || 'Traveler'}${eqCity.trim() ? ` (${eqCity.trim()})` : ''}`,
-      `• Destination: ${eqDest}`,
+      `• Destination: ${cleanDest}`,
       `• Vacation Type: ${eqType}`,
-      `• Travel Date: ${eqDate || 'Flexible'}`,
+      `• Travel Date: ${formatReadableDate(eqDate)}`,
       `• Travelers: ${eqPeople}`,
       eqPhone.trim() ? `• Phone: ${eqPhone.trim()}` : null,
       eqEmail.trim() ? `• Email: ${eqEmail.trim()}` : null,
@@ -146,6 +161,18 @@ export function HomePage({
       .join('\n');
     const url = buildWhatsAppUrl(message);
 
+    const snapshot = {
+      name: eqName.trim() || 'Traveler',
+      city: eqCity.trim(),
+      email: eqEmail.trim(),
+      phone: eqPhone.trim(),
+      destination: cleanDest,
+      vacationType: eqType,
+      travelDate: formatReadableDate(eqDate),
+      travelers: eqPeople,
+      waUrl: url,
+    };
+
     try {
       await saveEnquiryToFirestore({
         source: 'home-enquiry',
@@ -153,7 +180,7 @@ export function HomePage({
         city: eqCity,
         email: eqEmail,
         phone: eqPhone,
-        destination: eqDest,
+        destination: cleanDest,
         vacationType: eqType,
         travelDate: eqDate,
         travelers: Math.max(1, Number(eqPeople) || 1),
@@ -161,13 +188,15 @@ export function HomePage({
         estimatedBudget: '',
         whatsappUrl: url,
       });
+      setEqSnapshot(snapshot);
       setEqSubmitted(true);
     } catch (err) {
       setEqError(
         isQuotaError(err)
-          ? 'Daily save quota reached. You can still send your enquiry directly via WhatsApp.'
-          : 'Could not save your enquiry right now. Please try again.'
+          ? 'Daily save quota reached. You can still connect with us on WhatsApp below.'
+          : 'Your enquiry summary is ready below, though online syncing had a temporary hiccup.'
       );
+      setEqSnapshot(snapshot);
       setEqSubmitted(true);
     } finally {
       setEqSaving(false);
@@ -795,10 +824,12 @@ export function HomePage({
                     Travel Destination *
                   </span>
                   <select
+                    required
                     value={eqDest}
                     onChange={(e) => setEqDest(e.target.value)}
                     className="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-[15px] text-light-on-surface focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary"
                   >
+                    <option value="">Select a destination...</option>
                     {TOUR_PACKAGES.map((pkg) => (
                       <option key={pkg.id} value={pkg.title}>
                         {pkg.title}
@@ -853,16 +884,16 @@ export function HomePage({
                 </label>
 
                 <div className="sm:col-span-2 pt-2 flex flex-col gap-3">
-                  <button
-                    type="submit"
-                    disabled={eqSaving}
-                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-accent text-on-accent font-label text-[14px] font-semibold hover:opacity-95 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity cursor-pointer"
-                  >
-                    <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      {eqSaving ? 'Saving Enquiry...' : 'Save & Prepare WhatsApp Enquiry'}
-                    </span>
-                  </button>
+                  {!eqSubmitted && (
+                    <button
+                      type="submit"
+                      disabled={eqSaving}
+                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[14px] font-bold disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-sm"
+                    >
+                      <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{eqSaving ? 'Submitting...' : 'Submit Enquiry'}</span>
+                    </button>
+                  )}
 
                   {eqError && (
                     <p
@@ -873,31 +904,67 @@ export function HomePage({
                     </p>
                   )}
 
-                  {eqWaUrl && (
+                  {eqSubmitted && eqSnapshot && (
                     <div
                       role="status"
-                      className="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="rounded-xl border-2 border-antique-gold/60 bg-light-surface-container-low p-5 flex flex-col gap-4"
                     >
-                      <p className="font-body text-[13px] text-light-on-surface">
-                        {eqError ? (
-                          <>
-                            Ready to send your enquiry for <strong>{eqDest}</strong> on WhatsApp.
-                          </>
-                        ) : (
-                          <>
-                            Saved! Your custom trip enquiry for <strong>{eqDest}</strong> is ready to send on WhatsApp.
-                          </>
-                        )}
-                      </p>
-                      <a
-                        href={eqWaUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-whatsapp text-on-whatsapp font-label text-[13px] font-semibold shrink-0 hover:opacity-95 whitespace-nowrap"
-                      >
-                        <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                        <span>Open WhatsApp Chat</span>
-                      </a>
+                      <div className="flex items-start gap-3">
+                        <span className="w-10 h-10 rounded-full bg-temple-teal text-antique-gold flex items-center justify-center shrink-0">
+                          <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+                        </span>
+                        <div>
+                          <p className="font-headline text-[18px] font-bold text-temple-teal">
+                            Enquiry Submitted
+                          </p>
+                          <p className="font-body text-[13.5px] text-light-on-surface mt-0.5 leading-relaxed">
+                            Thank you! Your enquiry has been submitted successfully. Our Traveyto Divine Moments team will reach out to you shortly.
+                          </p>
+                        </div>
+                      </div>
+
+                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 font-body text-[13px]">
+                        <div>
+                          <dt className="text-light-on-surface-variant text-[11.5px] font-semibold">Destination</dt>
+                          <dd className="font-semibold text-temple-teal">{eqSnapshot.destination}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-light-on-surface-variant text-[11.5px] font-semibold">Travel Date</dt>
+                          <dd className="font-semibold text-temple-teal tabular-nums">{eqSnapshot.travelDate}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-light-on-surface-variant text-[11.5px] font-semibold">Travelers</dt>
+                          <dd className="font-semibold text-temple-teal">{eqSnapshot.travelers} · {eqSnapshot.vacationType}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-light-on-surface-variant text-[11.5px] font-semibold">Name</dt>
+                          <dd className="font-semibold text-temple-teal">{eqSnapshot.name}</dd>
+                        </div>
+                      </dl>
+
+                      <div className="pt-1 flex flex-col gap-3">
+                        <p className="font-label text-[14px] font-bold text-temple-teal">
+                          Would you like to connect with us on WhatsApp as well?
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <a
+                            href={eqSnapshot.waUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[13px] font-bold transition-colors whitespace-nowrap"
+                          >
+                            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                            <span>Yes, Connect on WhatsApp</span>
+                          </a>
+                          <button
+                            type="button"
+                            onClick={resetHomeEnquiry}
+                            className="px-5 py-2.5 rounded-full border-2 border-light-outline-variant bg-light-surface-container-lowest text-temple-teal font-label text-[13px] font-semibold hover:border-temple-teal transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            No, Thanks
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
