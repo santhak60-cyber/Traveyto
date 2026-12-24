@@ -31,6 +31,7 @@ import {
   getTodayIso,
 } from '../utils/format';
 import { SafeImage } from '../components/SafeImage';
+import { TripPlannerWizard } from '../components/TripPlannerWizard';
 import { saveEnquiryToFirestore } from '../lib/firestoreRepo';
 import { isQuotaError } from '../lib/firebase';
 
@@ -197,7 +198,7 @@ export function HomePage({
             </h1>
 
             <p className="font-body text-[17px] leading-relaxed text-light-on-primary/92 max-w-xl">
-              Discover spiritual circuits, Himalayan Volvo getaways, heritage walks, and college group expeditions with Traveyto — your trusted domestic travel partner from Nagpur.
+              Discover spiritual circuits, Himalayan Volvo getaways, heritage walks, and college group expeditions with Traveyto.com — your trusted domestic travel partner from Nagpur.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -213,13 +214,13 @@ export function HomePage({
                 type="button"
                 onClick={() =>
                   document
-                    .getElementById('enquiry-section')
+                    .getElementById('plan-trip-wizard')
                     ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 }
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-[14px] font-semibold hover:bg-light-surface-container-low transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-sm"
               >
                 <Headphones className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Plan Custom Trip</span>
+                <span>Plan Trip &amp; Book Tickets</span>
               </button>
             </div>
           </div>
@@ -323,6 +324,9 @@ export function HomePage({
           </div>
         </div>
       </section>
+
+      {/* Interactive Step-by-Step Trip & Ticket Booking Wizard */}
+      <TripPlannerWizard />
 
       {/* Popular Packages 5-Card Strip */}
       <section id="popular-categories" className="py-12 lg:py-16 bg-light-surface">
@@ -433,10 +437,10 @@ export function HomePage({
                 Your Trusted Domestic Travel Partner
               </p>
               <h2 className="font-headline text-[28px] md:text-[38px] font-bold text-light-on-surface leading-tight">
-                Welcome to Traveyto — Divine Moments
+                Welcome to Traveyto.com — Divine Moments
               </h2>
               <p className="font-body text-[15px] leading-relaxed text-light-on-surface-variant max-w-2xl">
-                Based in Nagpur, Traveyto specializes in spiritual yatras, cultural heritage circuits, Himalayan honeymoon Volvo packages, and educational college excursions across India. Whether you are planning a sacred family pilgrimage to Kashi and Ayodhya or a high-energy campus trip to Manali and Goa, our team handles every hotel, transfer, and darshan detail end-to-end.
+                Based in Nagpur, Traveyto.com specializes in spiritual yatras, cultural heritage circuits, Himalayan honeymoon Volvo packages, and educational college excursions across India. Whether you are planning a sacred family pilgrimage to Kashi and Ayodhya or a high-energy campus trip to Manali and Goa, our team handles every hotel, transfer, and darshan detail end-to-end.
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <button

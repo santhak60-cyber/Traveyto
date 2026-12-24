@@ -1,6 +1,6 @@
 export const BRAND_CONTACT = {
-  name: 'Traveyto',
-  tagline: 'Divine Moments',
+  name: 'Traveyto.com',
+  tagline: 'Make Moments Most Memorable',
   phoneDisplay: '+91 63690 96589',
   whatsappNumber: '916369096589',
   email: 'teamtraveyto@gmail.com',

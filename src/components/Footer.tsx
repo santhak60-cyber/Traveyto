@@ -1,9 +1,8 @@
 import { FormEvent, useState } from 'react';
 import { Camera, Mail, Phone } from 'lucide-react';
 import { CatalogCategory, PageRoute } from '../types';
-import { STITCH_IMAGES } from '../data/images';
 import { BRAND_CONTACT } from '../utils/format';
-import { SafeImage } from './SafeImage';
+import { TraveytoLogo } from './TraveytoLogo';
 import { saveNewsletterToFirestore } from '../lib/firestoreRepo';
 import { isQuotaError } from '../lib/firebase';
 
@@ -53,12 +52,7 @@ export function Footer({ onNavigate }: FooterProps) {
               onClick={() => onNavigate('home')}
               className="flex items-center gap-3 self-start cursor-pointer"
             >
-              <SafeImage
-                src={STITCH_IMAGES.logo}
-                alt="Traveyto logo"
-                fallbackLabel="T"
-                className="w-11 h-11 rounded-full object-cover shrink-0 bg-light-surface-container-lowest"
-              />
+              <TraveytoLogo className="w-11 h-11 shrink-0" variant="inverted" />
               <div className="text-left">
                 <span className="block font-headline text-[22px] font-bold text-light-on-primary leading-tight">
                   {BRAND_CONTACT.name}
@@ -261,7 +255,7 @@ export function Footer({ onNavigate }: FooterProps) {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-body text-[13px] text-light-on-primary/75">
-          <p>© 2026 Traveyto — Divine Moments. All rights reserved.</p>
+          <p>© 2026 Traveyto.com — Divine Moments. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <span>Curated Domestic &amp; Spiritual Journeys Across India</span>
             <button

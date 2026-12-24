@@ -303,7 +303,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       <section className="py-16 px-4 max-w-lg mx-auto">
         <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-8 text-center flex flex-col items-center gap-5 shadow-sm">
           <h1 className="font-display text-[30px] font-bold text-light-primary">
-            Traveyto Admin Portal
+            Traveyto.com Admin Portal
           </h1>
           <p className="font-body text-[14px] text-light-on-surface-variant leading-relaxed">
             Sign in with your authorized Google account to view booking requests, trip enquiries, and newsletter subscribers stored in Firebase Firestore.
@@ -326,7 +326,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             onClick={() => onNavigate('home')}
             className="font-label text-[13px] font-semibold text-light-primary hover:underline cursor-pointer"
           >
-            Back to Traveyto Home
+            Back to Traveyto.com Home
           </button>
         </div>
       </section>

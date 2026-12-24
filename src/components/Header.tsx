@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Menu, MessageCircle, X } from 'lucide-react';
 import { PageRoute } from '../types';
-import { STITCH_IMAGES } from '../data/images';
 import { BRAND_CONTACT, buildWhatsAppUrl } from '../utils/format';
-import { SafeImage } from './SafeImage';
+import { TraveytoLogo } from './TraveytoLogo';
 
 interface HeaderProps {
   currentRoute: PageRoute;
@@ -49,16 +48,15 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
             onClick={() => handleLinkClick('home')}
             className="flex items-center gap-3 shrink-0 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md cursor-pointer"
           >
-            <SafeImage
-              src={STITCH_IMAGES.logo}
-              alt="Traveyto logo"
-              loading="eager"
-              fallbackLabel="T"
-              className="w-11 h-11 rounded-full object-cover shrink-0 bg-light-surface-container-lowest border border-light-outline-variant/60"
-            />
-            <span className="font-headline text-[22px] font-bold tracking-tight text-light-primary whitespace-nowrap shrink-0 leading-none">
-              {BRAND_CONTACT.name}
-            </span>
+            <TraveytoLogo className="w-12 h-12 shrink-0" />
+            <div className="flex flex-col">
+              <span className="font-headline text-[21px] font-bold tracking-tight text-light-primary whitespace-nowrap shrink-0 leading-tight">
+                {BRAND_CONTACT.name}
+              </span>
+              <span className="font-label text-[10.5px] font-medium text-antique-gold tracking-wide whitespace-nowrap leading-tight hidden sm:block">
+                {BRAND_CONTACT.tagline}
+              </span>
+            </div>
           </button>
 
           {/* Desktop Navigation Links */}

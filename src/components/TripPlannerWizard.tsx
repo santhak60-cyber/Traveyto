@@ -1,0 +1,2200 @@
+import { useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BedDouble,
+  Calendar,
+  CheckCircle2,
+  Compass,
+  Globe2,
+  MapPin,
+  MessageCircle,
+  Minus,
+  Pencil,
+  Plane,
+  Plus,
+  RotateCcw,
+  Sparkles,
+  Train,
+  Users,
+  Utensils,
+} from 'lucide-react';
+import {
+  DOMESTIC_REGIONS,
+  getBudgetEstimate,
+  INTERNATIONAL_REGIONS,
+  matchRegionGuide,
+  POPULAR_AIRPORTS,
+  POPULAR_STATIONS,
+  WizardServiceType,
+} from '../data/tripWizardData';
+import {
+  BRAND_CONTACT,
+  buildWhatsAppUrl,
+  formatINR,
+  formatReadableDate,
+  getTodayIso,
+} from '../utils/format';
+import { saveEnquiryToFirestore } from '../lib/firestoreRepo';
+import { TraveytoLogo } from './TraveytoLogo';
+
+type StepId =
+  | 'destination'
+  | 'budget'
+  | 'travelDate'
+  | 'people'
+  | 'mealPlan'
+  | 'hotelCategory'
+  | 'nights'
+  | 'customization'
+  | 'flightNeeded'
+  | 'flightFrom'
+  | 'flightTo'
+  | 'flightTripType'
+  | 'flightDate'
+  | 'flightReturnDate'
+  | 'flightName'
+  | 'flightTotal'
+  | 'flightAdults'
+  | 'flightChildren'
+  | 'railFrom'
+  | 'railTo'
+  | 'railDate'
+  | 'railTotal'
+  | 'railAdults'
+  | 'railChildren';
+
+type MealPlan =
+  | '3-time meal (Breakfast, Lunch & Dinner)'
+  | '2-time meal (Breakfast & Dinner)';
+
+type HotelCategory = '3 Star' | '4 Star' | '5 Star';
+type TripType = 'Round Trip' | 'One Way';
+
+interface ServiceOption {
+  id: WizardServiceType;
+  title: string;
+  subtitle: string;
+  badge: string;
+  icon: typeof Compass;
+}
+
+const SERVICE_OPTIONS: ServiceOption[] = [
+  {
+    id: 'domestic',
+    title: 'Domestic Tour',
+    subtitle: 'Hills, beaches, heritage & divine yatras across India.',
+    badge: 'Popular in India',
+    icon: Compass,
+  },
+  {
+    id: 'international',
+    title: 'International Tour',
+    subtitle: 'Bali, Dubai, Thailand, Maldives, Singapore & Europe.',
+    badge: 'Curated Escapes',
+    icon: Globe2,
+  },
+  {
+    id: 'flight',
+    title: 'Flight Ticket',
+    subtitle: 'Best domestic & international fares — one way or round trip.',
+    badge: 'Instant Fare Quote',
+    icon: Plane,
+  },
+  {
+    id: 'railway',
+    title: 'Railway Ticket',
+    subtitle: 'Smooth Indian Railways booking assistance for your journey.',
+    badge: 'All India Trains',
+    icon: Train,
+  },
+];
+
+const NIGHT_PRESETS = [2, 3, 4, 5, 6, 7];
+
+export function TripPlannerWizard() {
+  const todayIso = useMemo(() => getTodayIso(), []);
+  const defaultTravelIso = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 14);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }, []);
+
+  const [service, setService] = useState<WizardServiceType | null>(null);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [showSummary, setShowSummary] = useState(false);
+  const [direction, setDirection] = useState<'forward' | 'back'>('forward');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [savedNotice, setSavedNotice] = useState(false);
+
+  // Flow A: Domestic / International Tour
+  const [selectedRegion, setSelectedRegion] = useState('');
+  const [destination, setDestination] = useState('');
+  const [budgetPerPerson, setBudgetPerPerson] = useState('');
+  const [tourDate, setTourDate] = useState(defaultTravelIso);
+  const [tourPeople, setTourPeople] = useState(2);
+  const [mealPlan, setMealPlan] = useState<MealPlan>(
+    '2-time meal (Breakfast & Dinner)'
+  );
+  const [hotelCategory, setHotelCategory] = useState<HotelCategory>('4 Star');
+  const [nights, setNights] = useState(3);
+  const [customization, setCustomization] = useState('');
+  const [requireFlights, setRequireFlights] = useState<'Yes' | 'No'>('No');
+
+  // Flow B: Flight Ticket
+  const [flightFrom, setFlightFrom] = useState('');
+  const [flightTo, setFlightTo] = useState('');
+  const [flightTripType, setFlightTripType] = useState<TripType>('Round Trip');
+  const [flightDate, setFlightDate] = useState(defaultTravelIso);
+  const [flightReturnDate, setFlightReturnDate] = useState('');
+  const [flightName, setFlightName] = useState('');
+  const [flightTotal, setFlightTotal] = useState(1);
+  const [flightAdults, setFlightAdults] = useState(1);
+  const [flightChildren, setFlightChildren] = useState(0);
+
+  // Flow C: Railway Ticket
+  const [railFrom, setRailFrom] = useState('');
+  const [railTo, setRailTo] = useState('');
+  const [railDate, setRailDate] = useState(defaultTravelIso);
+  const [railTotal, setRailTotal] = useState(1);
+  const [railAdults, setRailAdults] = useState(1);
+  const [railChildren, setRailChildren] = useState(0);
+
+  // Compute active step list dynamically based on strict business rules
+  const steps = useMemo<StepId[]>(() => {
+    if (!service) return [];
+    if (service === 'domestic' || service === 'international') {
+      return [
+        'destination',
+        'budget',
+        'travelDate',
+        'people',
+        'mealPlan',
+        'hotelCategory',
+        'nights',
+        'customization',
+        'flightNeeded',
+      ];
+    }
+    if (service === 'flight') {
+      const list: StepId[] = [
+        'flightFrom',
+        'flightTo',
+        'flightTripType',
+        'flightDate',
+      ];
+      if (flightTripType === 'Round Trip') list.push('flightReturnDate');
+      list.push('flightName', 'flightTotal');
+      if (flightTotal >= 2) list.push('flightAdults', 'flightChildren');
+      return list;
+    }
+    const list: StepId[] = ['railFrom', 'railTo', 'railDate', 'railTotal'];
+    if (railTotal >= 2) list.push('railAdults', 'railChildren');
+    return list;
+  }, [service, flightTripType, flightTotal, railTotal]);
+
+  const currentStepId =
+    !showSummary && steps.length > 0 ? steps[stepIndex] : null;
+  const totalSteps = steps.length;
+  const progressPercent = showSummary
+    ? 100
+    : service && totalSteps > 0
+      ? Math.round(((stepIndex + 1) / totalSteps) * 100)
+      : 0;
+
+  const tourService: 'domestic' | 'international' =
+    service === 'international' ? 'international' : 'domestic';
+
+  const regionList =
+    tourService === 'domestic' ? DOMESTIC_REGIONS : INTERNATIONAL_REGIONS;
+
+  const matchedRegion = useMemo(() => {
+    if (selectedRegion) {
+      return matchRegionGuide(selectedRegion, tourService);
+    }
+    return matchRegionGuide(destination, tourService);
+  }, [selectedRegion, destination, tourService]);
+
+  const budgetEstimate = useMemo(
+    () => getBudgetEstimate(destination, selectedRegion, tourService),
+    [destination, selectedRegion, tourService]
+  );
+
+  const selectService = (next: WizardServiceType) => {
+    setErrorMsg(null);
+    setSavedNotice(false);
+    setDirection('forward');
+    if (next !== service) {
+      setSelectedRegion('');
+      setDestination('');
+      setBudgetPerPerson('');
+    }
+    setService(next);
+    setStepIndex(0);
+    setShowSummary(false);
+  };
+
+  const resetAll = () => {
+    setService(null);
+    setStepIndex(0);
+    setShowSummary(false);
+    setDirection('back');
+    setErrorMsg(null);
+    setSavedNotice(false);
+    setSelectedRegion('');
+    setDestination('');
+    setBudgetPerPerson('');
+    setCustomization('');
+    setFlightFrom('');
+    setFlightTo('');
+    setFlightName('');
+    setFlightReturnDate('');
+    setFlightTotal(1);
+    setFlightAdults(1);
+    setFlightChildren(0);
+    setRailFrom('');
+    setRailTo('');
+    setRailTotal(1);
+    setRailAdults(1);
+    setRailChildren(0);
+  };
+
+  const goBack = () => {
+    setErrorMsg(null);
+    setDirection('back');
+    if (showSummary) {
+      setShowSummary(false);
+      setStepIndex(Math.max(0, steps.length - 1));
+      return;
+    }
+    if (stepIndex === 0) {
+      setService(null);
+      return;
+    }
+    setStepIndex((i) => Math.max(0, i - 1));
+  };
+
+  const jumpToStep = (target: StepId) => {
+    const idx = steps.indexOf(target);
+    if (idx === -1) return;
+    setErrorMsg(null);
+    setDirection('back');
+    setShowSummary(false);
+    setStepIndex(idx);
+  };
+
+  const advance = (override?: { nextIsSummary?: boolean }) => {
+    setErrorMsg(null);
+    setDirection('forward');
+    if (override?.nextIsSummary || stepIndex >= steps.length - 1) {
+      setShowSummary(true);
+      return;
+    }
+    setStepIndex((i) => i + 1);
+  };
+
+  const handleTourTotalChange = (raw: number) => {
+    const val = Math.max(1, Math.min(100, Math.round(raw || 1)));
+    setTourPeople(val);
+  };
+
+  const handleFlightTotalChange = (raw: number) => {
+    const val = Math.max(1, Math.min(30, Math.round(raw || 1)));
+    setFlightTotal(val);
+    if (val === 1) {
+      setFlightAdults(1);
+      setFlightChildren(0);
+    } else {
+      const clampedAdults = Math.min(Math.max(1, flightAdults), val);
+      setFlightAdults(clampedAdults);
+      setFlightChildren(val - clampedAdults);
+    }
+  };
+
+  const handleFlightAdultsChange = (raw: number) => {
+    const val = Math.max(1, Math.min(flightTotal, Math.round(raw || 1)));
+    setFlightAdults(val);
+    setFlightChildren(flightTotal - val);
+  };
+
+  const handleFlightChildrenChange = (raw: number) => {
+    const maxKids = Math.max(0, flightTotal - 1);
+    const val = Math.max(0, Math.min(maxKids, Math.round(raw || 0)));
+    setFlightChildren(val);
+    setFlightAdults(flightTotal - val);
+  };
+
+  const handleRailTotalChange = (raw: number) => {
+    const val = Math.max(1, Math.min(30, Math.round(raw || 1)));
+    setRailTotal(val);
+    if (val === 1) {
+      setRailAdults(1);
+      setRailChildren(0);
+    } else {
+      const clampedAdults = Math.min(Math.max(1, railAdults), val);
+      setRailAdults(clampedAdults);
+      setRailChildren(val - clampedAdults);
+    }
+  };
+
+  const handleRailAdultsChange = (raw: number) => {
+    const val = Math.max(1, Math.min(railTotal, Math.round(raw || 1)));
+    setRailAdults(val);
+    setRailChildren(railTotal - val);
+  };
+
+  const handleRailChildrenChange = (raw: number) => {
+    const maxKids = Math.max(0, railTotal - 1);
+    const val = Math.max(0, Math.min(maxKids, Math.round(raw || 0)));
+    setRailChildren(val);
+    setRailAdults(railTotal - val);
+  };
+
+  const handleNext = () => {
+    if (!currentStepId) return;
+
+    switch (currentStepId) {
+      case 'destination':
+        if (!destination.trim() && !selectedRegion.trim()) {
+          setErrorMsg('Please enter or select a destination to continue.');
+          return;
+        }
+        if (!destination.trim() && selectedRegion.trim()) {
+          setDestination(selectedRegion.trim());
+        }
+        break;
+      case 'budget': {
+        const numeric = Number(String(budgetPerPerson).replace(/[^\d]/g, ''));
+        if (!numeric || numeric < 1000) {
+          setErrorMsg('Please enter an approximate budget per person (at least ₹1,000).');
+          return;
+        }
+        setBudgetPerPerson(String(numeric));
+        break;
+      }
+      case 'travelDate':
+        if (!tourDate) {
+          setErrorMsg('Please pick your preferred travel date.');
+          return;
+        }
+        break;
+      case 'people':
+        if (tourPeople < 1) {
+          setErrorMsg('Please enter at least 1 traveler.');
+          return;
+        }
+        break;
+      case 'flightFrom':
+        if (!flightFrom.trim()) {
+          setErrorMsg('Please enter your departure city or airport.');
+          return;
+        }
+        break;
+      case 'flightTo':
+        if (!flightTo.trim()) {
+          setErrorMsg('Please enter your destination city or airport.');
+          return;
+        }
+        break;
+      case 'flightDate':
+        if (!flightDate) {
+          setErrorMsg('Please select your date of travel.');
+          return;
+        }
+        if (flightReturnDate && flightReturnDate < flightDate) {
+          setFlightReturnDate(flightDate);
+        }
+        break;
+      case 'flightReturnDate':
+        if (!flightReturnDate) {
+          setErrorMsg('Please select your return date.');
+          return;
+        }
+        if (flightReturnDate < flightDate) {
+          setErrorMsg('Return date must be on or after your travel date.');
+          return;
+        }
+        break;
+      case 'flightName':
+        if (!flightName.trim()) {
+          setErrorMsg('Please enter your full name.');
+          return;
+        }
+        break;
+      case 'flightTotal':
+        if (flightTotal === 1) {
+          setFlightAdults(1);
+          setFlightChildren(0);
+          advance({ nextIsSummary: true });
+          return;
+        }
+        break;
+      case 'railFrom':
+        if (!railFrom.trim()) {
+          setErrorMsg('Please enter your boarding railway station.');
+          return;
+        }
+        break;
+      case 'railTo':
+        if (!railTo.trim()) {
+          setErrorMsg('Please enter your destination railway station.');
+          return;
+        }
+        break;
+      case 'railDate':
+        if (!railDate) {
+          setErrorMsg('Please select your date of travel.');
+          return;
+        }
+        break;
+      case 'railTotal':
+        if (railTotal === 1) {
+          setRailAdults(1);
+          setRailChildren(0);
+          advance({ nextIsSummary: true });
+          return;
+        }
+        break;
+      default:
+        break;
+    }
+
+    advance();
+  };
+
+  // Summary rows + neatly formatted WhatsApp message
+  const summaryData = useMemo(() => {
+    if (!service) {
+      return { rows: [] as { label: string; value: string; step: StepId }[], whatsappMessage: '' };
+    }
+
+    if (service === 'domestic' || service === 'international') {
+      const label =
+        service === 'domestic' ? 'Domestic Tour' : 'International Tour';
+      const displayDest =
+        selectedRegion &&
+        destination.trim() &&
+        !destination.toLowerCase().includes(selectedRegion.toLowerCase())
+          ? `${destination.trim()}, ${selectedRegion}`
+          : destination.trim() || selectedRegion;
+      const numericBudget = Number(String(budgetPerPerson).replace(/[^\d]/g, ''));
+      const formattedBudget = numericBudget
+        ? `${formatINR(numericBudget)} per person`
+        : `${formatINR(budgetEstimate.min)} – ${formatINR(budgetEstimate.max)} per person`;
+      const peopleText =
+        tourPeople === 1
+          ? '1 Traveler (Solo Traveler)'
+          : `${tourPeople} Travelers`;
+      const stayText = `${nights} ${nights === 1 ? 'Night' : 'Nights'} / ${nights + 1} Days`;
+      const customText = customization.trim() || 'None (Standard curated itinerary)';
+
+      const rows: { label: string; value: string; step: StepId }[] = [
+        { label: 'Service Type', value: label, step: 'destination' },
+        { label: 'Destination', value: displayDest, step: 'destination' },
+        { label: 'Approx. Budget', value: formattedBudget, step: 'budget' },
+        { label: 'Travel Date', value: formatReadableDate(tourDate), step: 'travelDate' },
+        { label: 'No. of People', value: peopleText, step: 'people' },
+        { label: 'Meal Plan', value: mealPlan, step: 'mealPlan' },
+        { label: 'Hotel Category', value: hotelCategory, step: 'hotelCategory' },
+        { label: 'Duration', value: stayText, step: 'nights' },
+        { label: 'Customization', value: customText, step: 'customization' },
+        { label: 'Flight Tickets Required?', value: requireFlights, step: 'flightNeeded' },
+      ];
+
+      const whatsappMessage = [
+        `Namaste Traveyto Divine Moments!`,
+        `I would like to book / enquire about a *${label}*.`,
+        '',
+        `*Booking Summary:*`,
+        `• Service: ${label}`,
+        `• Destination: ${displayDest}`,
+        `• Budget (per person): ${formattedBudget}`,
+        `• Travel Date: ${formatReadableDate(tourDate)}`,
+        `• Travelers: ${peopleText}`,
+        `• Meal Plan: ${mealPlan}`,
+        `• Hotel Category: ${hotelCategory}`,
+        `• Duration: ${stayText}`,
+        `• Customization: ${customText}`,
+        `• Flight Tickets Needed: ${requireFlights}`,
+        '',
+        `Please share the best itinerary and quote. Thank you!`,
+      ].join('\n');
+
+      return { rows, whatsappMessage };
+    }
+
+    if (service === 'flight') {
+      const travelersLabel =
+        flightTotal === 1
+          ? '1 Adult (Solo Traveler)'
+          : `${flightTotal} Travelers (${flightAdults} ${flightAdults === 1 ? 'Adult' : 'Adults'}, ${flightChildren} ${flightChildren === 1 ? 'Child' : 'Children'})`;
+
+      const rows: { label: string; value: string; step: StepId }[] = [
+        { label: 'From', value: flightFrom.trim(), step: 'flightFrom' },
+        { label: 'To', value: flightTo.trim(), step: 'flightTo' },
+        { label: 'Trip Type', value: flightTripType, step: 'flightTripType' },
+        { label: 'Date of Travel', value: formatReadableDate(flightDate), step: 'flightDate' },
+      ];
+      if (flightTripType === 'Round Trip') {
+        rows.push({
+          label: 'Return Date',
+          value: formatReadableDate(flightReturnDate),
+          step: 'flightReturnDate',
+        });
+      }
+      rows.push(
+        { label: 'Full Name', value: flightName.trim(), step: 'flightName' },
+        { label: 'Travelers', value: travelersLabel, step: 'flightTotal' }
+      );
+
+      const whatsappMessage = [
+        `Namaste Traveyto Divine Moments!`,
+        `I would like to book a *Flight Ticket*.`,
+        '',
+        `*Flight Booking Summary:*`,
+        `• From: ${flightFrom.trim()}`,
+        `• To: ${flightTo.trim()}`,
+        `• Trip Type: ${flightTripType}`,
+        `• Date of Travel: ${formatReadableDate(flightDate)}`,
+        flightTripType === 'Round Trip'
+          ? `• Return Date: ${formatReadableDate(flightReturnDate)}`
+          : null,
+        `• Full Name: ${flightName.trim()}`,
+        `• Total Travelers: ${travelersLabel}`,
+        '',
+        `Please share the best available flight options and fares.`,
+      ]
+        .filter((line): line is string => line !== null)
+        .join('\n');
+
+      return { rows, whatsappMessage };
+    }
+
+    // Railway
+    const travelersLabel =
+      railTotal === 1
+        ? '1 Adult (Solo Traveler)'
+        : `${railTotal} Travelers (${railAdults} ${railAdults === 1 ? 'Adult' : 'Adults'}, ${railChildren} ${railChildren === 1 ? 'Child' : 'Children'})`;
+
+    const rows: { label: string; value: string; step: StepId }[] = [
+      { label: 'From Station', value: railFrom.trim(), step: 'railFrom' },
+      { label: 'To Station', value: railTo.trim(), step: 'railTo' },
+      { label: 'Date of Travel', value: formatReadableDate(railDate), step: 'railDate' },
+      { label: 'Travelers', value: travelersLabel, step: 'railTotal' },
+    ];
+
+    const whatsappMessage = [
+      `Namaste Traveyto Divine Moments!`,
+      `I would like to book a *Railway Ticket*.`,
+      '',
+      `*Railway Booking Summary:*`,
+      `• From Station: ${railFrom.trim()}`,
+      `• To Station: ${railTo.trim()}`,
+      `• Date of Travel: ${formatReadableDate(railDate)}`,
+      `• Total Travelers: ${travelersLabel}`,
+      '',
+      `Please share train availability and booking details.`,
+    ].join('\n');
+
+    return { rows, whatsappMessage };
+  }, [
+    service,
+    selectedRegion,
+    destination,
+    budgetPerPerson,
+    budgetEstimate,
+    tourDate,
+    tourPeople,
+    mealPlan,
+    hotelCategory,
+    nights,
+    customization,
+    requireFlights,
+    flightFrom,
+    flightTo,
+    flightTripType,
+    flightDate,
+    flightReturnDate,
+    flightName,
+    flightTotal,
+    flightAdults,
+    flightChildren,
+    railFrom,
+    railTo,
+    railDate,
+    railTotal,
+    railAdults,
+    railChildren,
+  ]);
+
+  const whatsappUrl = useMemo(
+    () => buildWhatsAppUrl(summaryData.whatsappMessage),
+    [summaryData.whatsappMessage]
+  );
+
+  const handleConfirmLogLead = () => {
+    setSavedNotice(true);
+    if (!service) return;
+
+    const isTour = service === 'domestic' || service === 'international';
+    const numericBudget = Number(String(budgetPerPerson).replace(/[^\d]/g, ''));
+
+    void saveEnquiryToFirestore({
+      source: 'custom-wizard',
+      name: service === 'flight' ? flightName.trim() : '',
+      city:
+        service === 'flight'
+          ? flightFrom.trim()
+          : service === 'railway'
+            ? railFrom.trim()
+            : '',
+      email: '',
+      phone: '',
+      destination: isTour
+        ? destination.trim() || selectedRegion || 'Custom Destination'
+        : service === 'flight'
+          ? `${flightFrom.trim()} → ${flightTo.trim()}`
+          : `${railFrom.trim()} → ${railTo.trim()}`,
+      vacationType:
+        service === 'domestic'
+          ? 'Domestic Tour'
+          : service === 'international'
+            ? 'International Tour'
+            : service === 'flight'
+              ? `Flight Ticket (${flightTripType})`
+              : 'Railway Ticket',
+      travelDate: isTour
+        ? tourDate
+        : service === 'flight'
+          ? flightDate
+          : railDate,
+      travelers: isTour
+        ? tourPeople
+        : service === 'flight'
+          ? flightTotal
+          : railTotal,
+      hotelTier: isTour ? `${hotelCategory} · ${mealPlan.slice(0, 12)}` : '',
+      estimatedBudget: isTour && numericBudget ? formatINR(numericBudget) : '',
+      whatsappUrl,
+    }).catch(() => {
+      // Non-blocking: WhatsApp link still opens cleanly for the client.
+    });
+  };
+
+  const animClass =
+    direction === 'forward' ? 'animate-step-forward' : 'animate-step-back';
+
+  const serviceTitle =
+    SERVICE_OPTIONS.find((o) => o.id === service)?.title ?? '';
+
+  return (
+    <section
+      id="plan-trip-wizard"
+      className="py-12 lg:py-16 bg-light-surface border-b border-light-outline-variant"
+    >
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Card Shell */}
+        <div className="rounded-2xl overflow-hidden shadow-xl border border-antique-gold/35 bg-light-surface-container-lowest">
+          {/* Deep Teal Brand Header */}
+          <div className="bg-temple-teal text-light-on-primary px-6 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-antique-gold">
+            <div className="flex items-center gap-4">
+              <TraveytoLogo className="w-14 h-14 shrink-0" variant="inverted" />
+              <div>
+                <p className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-antique-gold">
+                  {BRAND_CONTACT.tagline}
+                </p>
+                <h2 className="font-headline text-[24px] sm:text-[28px] font-bold text-light-on-primary leading-tight">
+                  Plan Your Trip &amp; Book Tickets
+                </h2>
+              </div>
+            </div>
+
+            {service && (
+              <div className="flex items-center gap-2 self-start sm:self-center">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-on-primary/10 border border-antique-gold/45 font-label text-[12px] font-semibold text-light-on-primary">
+                  {serviceTitle}
+                </span>
+                <button
+                  type="button"
+                  onClick={resetAll}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-light-on-primary/80 hover:text-light-on-primary hover:bg-light-on-primary/10 font-label text-[12px] font-medium transition-colors cursor-pointer"
+                  aria-label="Start over"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Reset</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Progress Bar (shown once a service is chosen) */}
+          {service && (
+            <div className="bg-light-surface-container-low px-6 sm:px-8 py-3.5 border-b border-light-outline-variant flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={goBack}
+                className="inline-flex items-center gap-1.5 font-label text-[13px] font-semibold text-temple-teal hover:text-antique-gold transition-colors cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <span>
+                  {showSummary
+                    ? 'Edit Last Step'
+                    : stepIndex === 0
+                      ? 'All Options'
+                      : 'Back'}
+                </span>
+              </button>
+
+              <div className="flex-1 max-w-xs h-2 rounded-full bg-light-outline-variant/60 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-antique-gold transition-all duration-300 ease-out"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+
+              <span className="font-label text-[12px] font-semibold text-light-on-surface-variant tabular-nums shrink-0">
+                {showSummary ? 'Summary' : `Step ${stepIndex + 1} of ${totalSteps}`}
+              </span>
+            </div>
+          )}
+
+          {/* Dynamic Body */}
+          <div className="p-6 sm:p-8 lg:p-10 min-h-[340px] flex flex-col justify-center">
+            {/* Step 0: 4 Selectable Service Cards */}
+            {!service && (
+              <div key="service-select" className={`${animClass} flex flex-col gap-6`}>
+                <div className="text-center max-w-xl mx-auto">
+                  <h3 className="font-headline text-[22px] sm:text-[26px] font-bold text-temple-teal">
+                    How can we help you travel today?
+                  </h3>
+                  <p className="font-body text-[14px] text-light-on-surface-variant mt-1.5">
+                    Choose an option below and answer a few quick questions one step at a time to get an instant WhatsApp booking summary.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {SERVICE_OPTIONS.map((opt) => {
+                    const Icon = opt.icon;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => selectService(opt.id)}
+                        className="group relative text-left rounded-xl border-2 border-light-outline-variant bg-light-surface-container-lowest p-5 flex items-start gap-4 hover:border-antique-gold hover:bg-light-surface-container-low/60 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-antique-gold transition-all duration-200 cursor-pointer"
+                      >
+                        <span className="w-12 h-12 rounded-xl bg-temple-teal text-light-on-primary flex items-center justify-center shrink-0 group-hover:bg-antique-gold transition-colors">
+                          <Icon className="w-6 h-6" aria-hidden="true" />
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <span className="inline-block font-label text-[11px] font-semibold uppercase tracking-wider text-antique-gold">
+                            {opt.badge}
+                          </span>
+                          <h4 className="font-headline text-[19px] font-bold text-temple-teal mt-0.5 leading-snug">
+                            {opt.title}
+                          </h4>
+                          <p className="font-body text-[13px] text-light-on-surface-variant mt-1 leading-relaxed">
+                            {opt.subtitle}
+                          </p>
+                        </div>
+                        <ArrowRight
+                          className="w-5 h-5 text-light-outline group-hover:text-antique-gold group-hover:translate-x-0.5 transition-all shrink-0 mt-1"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* FLOW A: DESTINATION */}
+            {currentStepId === 'destination' && (
+              <div key="destination" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    {tourService === 'domestic'
+                      ? 'Domestic Tour · Destination'
+                      : 'International Tour · Destination'}
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    Where would you like to travel?
+                  </h3>
+                  <p className="font-body text-[14px] text-light-on-surface-variant mt-1">
+                    Type or choose a{' '}
+                    {tourService === 'domestic'
+                      ? 'State / Union Territory'
+                      : 'country'}{' '}
+                    to see top tourist places instantly.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-label text-[12px] font-semibold text-light-on-surface">
+                      {tourService === 'domestic'
+                        ? 'Search / Enter Destination'
+                        : 'Search / Enter Country or City'}
+                    </span>
+                    <div className="relative">
+                      <MapPin
+                        className="w-4 h-4 text-antique-gold absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="text"
+                        value={destination}
+                        onChange={(e) => {
+                          setDestination(e.target.value);
+                          setErrorMsg(null);
+                          const match = matchRegionGuide(
+                            e.target.value,
+                            tourService
+                          );
+                          if (match) setSelectedRegion(match.name);
+                          else if (!e.target.value.trim()) setSelectedRegion('');
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleNext();
+                        }}
+                        placeholder={
+                          tourService === 'domestic'
+                            ? 'e.g., Himachal Pradesh, Kerala, Goa...'
+                            : 'e.g., Bali, Dubai, Thailand...'
+                        }
+                        className="w-full rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-3.5 py-3 font-body text-[15px] text-light-on-surface focus:border-temple-teal focus:outline-none"
+                      />
+                    </div>
+                  </label>
+
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-label text-[12px] font-semibold text-light-on-surface">
+                      Or select from dropdown
+                    </span>
+                    <select
+                      value={selectedRegion}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSelectedRegion(val);
+                        setDestination(val);
+                        setErrorMsg(null);
+                      }}
+                      className="w-full rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-3 font-body text-[15px] text-light-on-surface focus:border-temple-teal focus:outline-none"
+                    >
+                      <option value="">
+                        {tourService === 'domestic'
+                          ? '-- Choose State / UT --'
+                          : '-- Choose Country --'}
+                      </option>
+                      {regionList.map((r) => (
+                        <option key={r.name} value={r.name}>
+                          {r.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                {/* Quick Region Pills */}
+                <div className="flex flex-col gap-2">
+                  <span className="font-label text-[12px] font-semibold text-light-on-surface-variant">
+                    Quick picks:
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {regionList.slice(0, 9).map((r) => {
+                      const active = selectedRegion === r.name;
+                      return (
+                        <button
+                          key={r.name}
+                          type="button"
+                          onClick={() => {
+                            setSelectedRegion(r.name);
+                            setDestination(r.name);
+                            setErrorMsg(null);
+                          }}
+                          className={`px-3.5 py-1.5 rounded-full font-label text-[12.5px] font-semibold border transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-temple-teal text-light-on-primary border-temple-teal'
+                              : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-antique-gold'
+                          }`}
+                        >
+                          {r.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Contextual Top Tourist Places Chips */}
+                {matchedRegion && (
+                  <div className="rounded-xl bg-light-surface-container-low border border-antique-gold/50 p-4 flex flex-col gap-2.5 animate-fade-in">
+                    <div className="flex items-center gap-2 text-temple-teal">
+                      <Sparkles className="w-4 h-4 text-antique-gold" aria-hidden="true" />
+                      <span className="font-label text-[13px] font-semibold">
+                        Top tourist places in {matchedRegion.name} — tap to pick one:
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {matchedRegion.spots.map((spot) => {
+                        const picked =
+                          destination.toLowerCase() === spot.toLowerCase();
+                        return (
+                          <button
+                            key={spot}
+                            type="button"
+                            onClick={() => {
+                              setDestination(`${spot}, ${matchedRegion.name}`);
+                              setErrorMsg(null);
+                            }}
+                            className={`px-3.5 py-1.5 rounded-full font-label text-[12.5px] font-semibold border transition-all cursor-pointer ${
+                              picked ||
+                              destination
+                                .toLowerCase()
+                                .startsWith(spot.toLowerCase())
+                                ? 'bg-antique-gold text-on-antique-gold border-antique-gold shadow-sm'
+                                : 'bg-light-surface-container-lowest text-temple-teal border-antique-gold/40 hover:border-antique-gold hover:bg-antique-gold/10'
+                            }`}
+                          >
+                            {spot}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW A: BUDGET */}
+            {currentStepId === 'budget' && (
+              <div key="budget" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Budget · Per Person
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    What is your minimum / approximate budget per person?
+                  </h3>
+                </div>
+
+                {/* Realistic Estimate Range Card */}
+                <div className="rounded-xl bg-temple-teal text-light-on-primary p-5 border border-antique-gold/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="font-label text-[11px] font-semibold uppercase tracking-wider text-antique-gold">
+                      Estimated Budget Range for{' '}
+                      {destination.trim() || selectedRegion || 'your trip'}
+                    </p>
+                    <p className="font-headline text-[26px] font-bold mt-0.5 tabular-nums">
+                      {formatINR(budgetEstimate.min)} –{' '}
+                      {formatINR(budgetEstimate.max)}{' '}
+                      <span className="font-body text-[14px] font-normal text-light-on-primary/80">
+                        / person
+                      </span>
+                    </p>
+                    <p className="font-body text-[12.5px] text-light-on-primary/80 mt-1">
+                      {budgetEstimate.note}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {budgetEstimate.presets.map((amt) => {
+                    const active = String(amt) === budgetPerPerson;
+                    return (
+                      <button
+                        key={amt}
+                        type="button"
+                        onClick={() => {
+                          setBudgetPerPerson(String(amt));
+                          setErrorMsg(null);
+                        }}
+                        className={`px-4 py-2 rounded-full font-label text-[13px] font-semibold border tabular-nums transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-antique-gold text-on-antique-gold border-antique-gold'
+                            : 'bg-light-surface-container-low text-temple-teal border-light-outline-variant hover:border-antique-gold'
+                        }`}
+                      >
+                        Approx. {formatINR(amt)}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <label className="flex flex-col gap-1.5 max-w-sm">
+                  <span className="font-label text-[12px] font-semibold text-light-on-surface">
+                    Or enter your budget per person (₹)
+                  </span>
+                  <input
+                    type="number"
+                    min={1000}
+                    step={500}
+                    value={budgetPerPerson}
+                    onChange={(e) => {
+                      setBudgetPerPerson(e.target.value);
+                      setErrorMsg(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleNext();
+                    }}
+                    placeholder={`e.g., ${budgetEstimate.min}`}
+                    className="w-full rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-4 py-3 font-body text-[16px] text-light-on-surface tabular-nums focus:border-temple-teal focus:outline-none"
+                  />
+                </label>
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW A: TRAVEL DATE */}
+            {currentStepId === 'travelDate' && (
+              <div key="travelDate" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Schedule · Travel Date
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    When are you planning to travel?
+                  </h3>
+                </div>
+
+                <label className="flex flex-col gap-1.5 max-w-xs">
+                  <span className="font-label text-[12px] font-semibold text-light-on-surface flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4 text-antique-gold" aria-hidden="true" />
+                    Preferred Departure Date
+                  </span>
+                  <input
+                    type="date"
+                    min={todayIso}
+                    value={tourDate}
+                    onChange={(e) => {
+                      setTourDate(e.target.value);
+                      setErrorMsg(null);
+                    }}
+                    className="w-full rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-4 py-3 font-body text-[15px] text-light-on-surface tabular-nums focus:border-temple-teal focus:outline-none"
+                  />
+                </label>
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW A: NO. OF PEOPLE */}
+            {currentStepId === 'people' && (
+              <div key="people" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Group Size · Travelers
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    How many people are travelling?
+                  </h3>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="inline-flex items-center rounded-xl border-2 border-light-outline-variant bg-light-surface-container-lowest p-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleTourTotalChange(tourPeople - 1)}
+                      aria-label="Decrease travelers"
+                      className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center hover:bg-light-surface-container cursor-pointer"
+                    >
+                      <Minus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      value={tourPeople}
+                      onChange={(e) => handleTourTotalChange(Number(e.target.value))}
+                      className="w-16 text-center font-headline text-[24px] font-bold text-temple-teal tabular-nums focus:outline-none"
+                      aria-label="Number of people"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleTourTotalChange(tourPeople + 1)}
+                      aria-label="Increase travelers"
+                      className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center hover:bg-light-surface-container cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {[1, 2, 4, 6, 10].map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => handleTourTotalChange(num)}
+                        className={`px-3.5 py-2 rounded-full font-label text-[13px] font-semibold border cursor-pointer tabular-nums ${
+                          tourPeople === num
+                            ? 'bg-temple-teal text-light-on-primary border-temple-teal'
+                            : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-antique-gold'
+                        }`}
+                      >
+                        {num === 1 ? '1 (Solo)' : num}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {tourPeople === 1 && (
+                  <p className="inline-flex items-center gap-2 self-start px-4 py-2 rounded-full bg-antique-gold/15 border border-antique-gold/45 font-label text-[13px] font-semibold text-temple-teal">
+                    <Users className="w-4 h-4 text-antique-gold" aria-hidden="true" />
+                    <span>Recorded as Solo Traveler (1 Adult) — no split needed.</span>
+                  </p>
+                )}
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW A: MEAL PLAN */}
+            {currentStepId === 'mealPlan' && (
+              <div key="mealPlan" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Dining · Meal Plan
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    Which meal plan would you prefer?
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {(
+                    [
+                      {
+                        value: '3-time meal (Breakfast, Lunch & Dinner)' as MealPlan,
+                        title: '3-time meal',
+                        desc: 'Breakfast, Lunch & Dinner',
+                      },
+                      {
+                        value: '2-time meal (Breakfast & Dinner)' as MealPlan,
+                        title: '2-time meal',
+                        desc: 'Breakfast & Dinner',
+                      },
+                    ]
+                  ).map((opt) => {
+                    const active = mealPlan === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => {
+                          setMealPlan(opt.value);
+                          advance();
+                        }}
+                        className={`text-left rounded-xl border-2 p-5 flex items-start gap-4 transition-all cursor-pointer ${
+                          active
+                            ? 'border-antique-gold bg-antique-gold/10 shadow-sm'
+                            : 'border-light-outline-variant bg-light-surface-container-lowest hover:border-antique-gold'
+                        }`}
+                      >
+                        <span className="w-11 h-11 rounded-lg bg-temple-teal text-light-on-primary flex items-center justify-center shrink-0">
+                          <Utensils className="w-5 h-5" aria-hidden="true" />
+                        </span>
+                        <div>
+                          <span className="block font-headline text-[19px] font-bold text-temple-teal">
+                            {opt.title}
+                          </span>
+                          <span className="block font-body text-[13.5px] text-light-on-surface-variant mt-0.5">
+                            {opt.desc}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW A: HOTEL CATEGORY */}
+            {currentStepId === 'hotelCategory' && (
+              <div key="hotelCategory" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Accommodation · Stay Class
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    Select your preferred hotel category
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {(
+                    [
+                      { value: '3 Star' as HotelCategory, note: 'Clean, comfortable verified stays' },
+                      { value: '4 Star' as HotelCategory, note: 'Premium comfort & great locations' },
+                      { value: '5 Star' as HotelCategory, note: 'Luxury resorts & signature hospitality' },
+                    ]
+                  ).map((opt) => {
+                    const active = hotelCategory === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => {
+                          setHotelCategory(opt.value);
+                          advance();
+                        }}
+                        className={`text-left rounded-xl border-2 p-5 flex flex-col gap-2 transition-all cursor-pointer ${
+                          active
+                            ? 'border-antique-gold bg-antique-gold/10 shadow-sm'
+                            : 'border-light-outline-variant bg-light-surface-container-lowest hover:border-antique-gold'
+                        }`}
+                      >
+                        <BedDouble className="w-6 h-6 text-antique-gold" aria-hidden="true" />
+                        <span className="font-headline text-[20px] font-bold text-temple-teal">
+                          {opt.value}
+                        </span>
+                        <span className="font-body text-[12.5px] text-light-on-surface-variant">
+                          {opt.note}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW A: NO. OF NIGHTS */}
+            {currentStepId === 'nights' && (
+              <div key="nights" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Duration · Nights &amp; Days
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    How many nights would you like to stay?
+                  </h3>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="inline-flex items-center rounded-xl border-2 border-light-outline-variant bg-light-surface-container-lowest p-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setNights((n) => Math.max(1, n - 1))}
+                      aria-label="Decrease nights"
+                      className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center hover:bg-light-surface-container cursor-pointer"
+                    >
+                      <Minus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <span className="px-5 font-headline text-[20px] font-bold text-temple-teal tabular-nums whitespace-nowrap">
+                      {nights} {nights === 1 ? 'Night' : 'Nights'} / {nights + 1} Days
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setNights((n) => Math.min(20, n + 1))}
+                      aria-label="Increase nights"
+                      className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center hover:bg-light-surface-container cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {NIGHT_PRESETS.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setNights(n)}
+                      className={`px-3.5 py-2 rounded-full font-label text-[12.5px] font-semibold border cursor-pointer tabular-nums ${
+                        nights === n
+                          ? 'bg-temple-teal text-light-on-primary border-temple-teal'
+                          : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-antique-gold'
+                      }`}
+                    >
+                      {n} Nights / {n + 1} Days
+                    </button>
+                  ))}
+                </div>
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW A: CUSTOMIZATION */}
+            {currentStepId === 'customization' && (
+              <div key="customization" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Personal Touch · Optional
+                  </p>
+                  <h3 className="font-headline text-[22px] sm:text-[26px] font-bold text-temple-teal mt-1 leading-snug">
+                    Would you like any customization for your trip (e.g., private cab, candlelight dinner, specific sightseeing, adventure activities), or should we proceed to the next step?
+                  </h3>
+                </div>
+
+                <textarea
+                  rows={4}
+                  value={customization}
+                  onChange={(e) => setCustomization(e.target.value)}
+                  placeholder="Share any special requests — honeymoon decor, pure veg / Jain food, wheelchair assistance, rafting, photography, etc."
+                  className="w-full rounded-xl border-2 border-light-outline-variant bg-light-surface-container-lowest p-4 font-body text-[15px] text-light-on-surface focus:border-temple-teal focus:outline-none resize-none"
+                />
+
+                <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomization('');
+                      advance();
+                    }}
+                    className="px-5 py-2.5 rounded-full border-2 border-light-outline-variant text-temple-teal font-label text-[14px] font-semibold hover:border-temple-teal transition-colors cursor-pointer"
+                  >
+                    Skip / Proceed
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[14px] font-semibold transition-colors cursor-pointer"
+                  >
+                    <span>Next Step</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* FLOW A: FLIGHT TICKETS */}
+            {currentStepId === 'flightNeeded' && (
+              <div key="flightNeeded" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Add-On · Air Travel
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    Do you also require flight tickets?
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg">
+                  {(['Yes', 'No'] as const).map((choice) => (
+                    <button
+                      key={choice}
+                      type="button"
+                      onClick={() => {
+                        setRequireFlights(choice);
+                        advance({ nextIsSummary: true });
+                      }}
+                      className={`rounded-xl border-2 px-6 py-5 font-headline text-[20px] font-bold flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
+                        requireFlights === choice
+                          ? 'border-antique-gold bg-antique-gold/10 text-temple-teal'
+                          : 'border-light-outline-variant bg-light-surface-container-lowest text-temple-teal hover:border-antique-gold'
+                      }`}
+                    >
+                      <Plane className="w-5 h-5 text-antique-gold" aria-hidden="true" />
+                      <span>{choice}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* FLOW B: FLIGHT FROM */}
+            {currentStepId === 'flightFrom' && (
+              <div key="flightFrom" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Flight Ticket · Departure
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    From (Departure City / Airport)?
+                  </h3>
+                </div>
+
+                <input
+                  type="text"
+                  value={flightFrom}
+                  onChange={(e) => {
+                    setFlightFrom(e.target.value);
+                    setErrorMsg(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleNext();
+                  }}
+                  placeholder="e.g., Nagpur (NAG), Mumbai (BOM), New Delhi (DEL)"
+                  className="w-full max-w-lg rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-4 py-3 font-body text-[15px] text-light-on-surface focus:border-temple-teal focus:outline-none"
+                />
+
+                <div className="flex flex-wrap gap-2">
+                  {POPULAR_AIRPORTS.slice(0, 10).map((ap) => (
+                    <button
+                      key={ap}
+                      type="button"
+                      onClick={() => {
+                        setFlightFrom(ap);
+                        setErrorMsg(null);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full font-label text-[12.5px] font-semibold border cursor-pointer ${
+                        flightFrom === ap
+                          ? 'bg-temple-teal text-light-on-primary border-temple-teal'
+                          : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-antique-gold'
+                      }`}
+                    >
+                      {ap}
+                    </button>
+                  ))}
+                </div>
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW B: FLIGHT TO */}
+            {currentStepId === 'flightTo' && (
+              <div key="flightTo" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Flight Ticket · Destination
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    To (Destination City / Airport)?
+                  </h3>
+                </div>
+
+                <input
+                  type="text"
+                  value={flightTo}
+                  onChange={(e) => {
+                    setFlightTo(e.target.value);
+                    setErrorMsg(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleNext();
+                  }}
+                  placeholder="e.g., Goa (GOI), Dubai (DXB), Singapore (SIN)"
+                  className="w-full max-w-lg rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-4 py-3 font-body text-[15px] text-light-on-surface focus:border-temple-teal focus:outline-none"
+                />
+
+                <div className="flex flex-wrap gap-2">
+                  {POPULAR_AIRPORTS.map((ap) => (
+                    <button
+                      key={ap}
+                      type="button"
+                      onClick={() => {
+                        setFlightTo(ap);
+                        setErrorMsg(null);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full font-label text-[12.5px] font-semibold border cursor-pointer ${
+                        flightTo === ap
+                          ? 'bg-temple-teal text-light-on-primary border-temple-teal'
+                          : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-antique-gold'
+                      }`}
+                    >
+                      {ap}
+                    </button>
+                  ))}
+                </div>
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW B: TRIP TYPE */}
+            {currentStepId === 'flightTripType' && (
+              <div key="flightTripType" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Flight Ticket · Trip Type
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    Is this a Round Trip or One Way flight?
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg">
+                  {(['Round Trip', 'One Way'] as const).map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => {
+                        setFlightTripType(type);
+                        if (type === 'One Way') setFlightReturnDate('');
+                        advance();
+                      }}
+                      className={`rounded-xl border-2 px-6 py-5 font-headline text-[20px] font-bold transition-all cursor-pointer ${
+                        flightTripType === type
+                          ? 'border-antique-gold bg-antique-gold/10 text-temple-teal'
+                          : 'border-light-outline-variant bg-light-surface-container-lowest text-temple-teal hover:border-antique-gold'
+                      }`}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* FLOW B: FLIGHT DATE */}
+            {currentStepId === 'flightDate' && (
+              <div key="flightDate" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Flight Ticket · Departure Date
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    Select your Date of Travel
+                  </h3>
+                </div>
+
+                <input
+                  type="date"
+                  min={todayIso}
+                  value={flightDate}
+                  onChange={(e) => {
+                    setFlightDate(e.target.value);
+                    setErrorMsg(null);
+                  }}
+                  className="w-full max-w-xs rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-4 py-3 font-body text-[15px] text-light-on-surface tabular-nums focus:border-temple-teal focus:outline-none"
+                />
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW B: FLIGHT RETURN DATE (ONLY IF ROUND TRIP) */}
+            {currentStepId === 'flightReturnDate' && (
+              <div key="flightReturnDate" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Flight Ticket · Return Date
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    Select your Return Date
+                  </h3>
+                </div>
+
+                <input
+                  type="date"
+                  min={flightDate || todayIso}
+                  value={flightReturnDate}
+                  onChange={(e) => {
+                    setFlightReturnDate(e.target.value);
+                    setErrorMsg(null);
+                  }}
+                  className="w-full max-w-xs rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-4 py-3 font-body text-[15px] text-light-on-surface tabular-nums focus:border-temple-teal focus:outline-none"
+                />
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW B: FULL NAME */}
+            {currentStepId === 'flightName' && (
+              <div key="flightName" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Flight Ticket · Passenger Details
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    What is your Full Name?
+                  </h3>
+                </div>
+
+                <input
+                  type="text"
+                  value={flightName}
+                  onChange={(e) => {
+                    setFlightName(e.target.value);
+                    setErrorMsg(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleNext();
+                  }}
+                  placeholder="Enter name as on Govt. ID / Passport"
+                  className="w-full max-w-md rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-4 py-3 font-body text-[15px] text-light-on-surface focus:border-temple-teal focus:outline-none"
+                />
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW B: FLIGHT TOTAL TRAVELERS */}
+            {currentStepId === 'flightTotal' && (
+              <div key="flightTotal" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Flight Ticket · Travelers
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    Total No. of Travelers?
+                  </h3>
+                  <p className="font-body text-[13.5px] text-light-on-surface-variant mt-1">
+                    {flightTotal === 1
+                      ? 'Solo traveler selected — we will record 1 Adult and jump straight to your Booking Summary.'
+                      : 'Next, you can specify the Adults and Children split.'}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="inline-flex items-center rounded-xl border-2 border-light-outline-variant bg-light-surface-container-lowest p-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleFlightTotalChange(flightTotal - 1)}
+                      aria-label="Decrease travelers"
+                      className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                    >
+                      <Minus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <input
+                      type="number"
+                      min={1}
+                      max={30}
+                      value={flightTotal}
+                      onChange={(e) => handleFlightTotalChange(Number(e.target.value))}
+                      className="w-16 text-center font-headline text-[24px] font-bold text-temple-teal tabular-nums focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleFlightTotalChange(flightTotal + 1)}
+                      aria-label="Increase travelers"
+                      className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {[1, 2, 3, 4, 5].map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => handleFlightTotalChange(num)}
+                        className={`px-3.5 py-2 rounded-full font-label text-[13px] font-semibold border cursor-pointer tabular-nums ${
+                          flightTotal === num
+                            ? 'bg-temple-teal text-light-on-primary border-temple-teal'
+                            : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-antique-gold'
+                        }`}
+                      >
+                        {num === 1 ? '1 (Solo)' : num}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <StepFooter
+                  errorMsg={errorMsg}
+                  onNext={handleNext}
+                  nextLabel={
+                    flightTotal === 1 ? 'View Booking Summary' : 'Next Step'
+                  }
+                />
+              </div>
+            )}
+
+            {/* FLOW B: FLIGHT ADULTS */}
+            {currentStepId === 'flightAdults' && (
+              <div key="flightAdults" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Flight Ticket · Adults (Total: {flightTotal})
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    No. of Adults?
+                  </h3>
+                </div>
+
+                <div className="inline-flex items-center self-start rounded-xl border-2 border-light-outline-variant bg-light-surface-container-lowest p-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleFlightAdultsChange(flightAdults - 1)}
+                    aria-label="Decrease adults"
+                    className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                  >
+                    <Minus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <span className="w-16 text-center font-headline text-[24px] font-bold text-temple-teal tabular-nums">
+                    {flightAdults}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleFlightAdultsChange(flightAdults + 1)}
+                    aria-label="Increase adults"
+                    className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <p className="font-body text-[13px] text-light-on-surface-variant">
+                  Auto-remaining children: <strong>{flightChildren}</strong>
+                </p>
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW B: FLIGHT CHILDREN */}
+            {currentStepId === 'flightChildren' && (
+              <div key="flightChildren" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Flight Ticket · Children (Total: {flightTotal})
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    No. of Children?
+                  </h3>
+                </div>
+
+                <div className="inline-flex items-center self-start rounded-xl border-2 border-light-outline-variant bg-light-surface-container-lowest p-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleFlightChildrenChange(flightChildren - 1)}
+                    aria-label="Decrease children"
+                    className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                  >
+                    <Minus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <span className="w-16 text-center font-headline text-[24px] font-bold text-temple-teal tabular-nums">
+                    {flightChildren}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleFlightChildrenChange(flightChildren + 1)}
+                    aria-label="Increase children"
+                    className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <p className="font-body text-[13px] text-light-on-surface-variant">
+                  Total split: <strong>{flightAdults}</strong>{' '}
+                  {flightAdults === 1 ? 'Adult' : 'Adults'} +{' '}
+                  <strong>{flightChildren}</strong>{' '}
+                  {flightChildren === 1 ? 'Child' : 'Children'} ={' '}
+                  <strong>{flightTotal}</strong>
+                </p>
+
+                <StepFooter
+                  errorMsg={errorMsg}
+                  onNext={handleNext}
+                  nextLabel="View Booking Summary"
+                />
+              </div>
+            )}
+
+            {/* FLOW C: RAIL FROM */}
+            {currentStepId === 'railFrom' && (
+              <div key="railFrom" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Railway Ticket · Boarding Station
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    From Station?
+                  </h3>
+                </div>
+
+                <input
+                  type="text"
+                  value={railFrom}
+                  onChange={(e) => {
+                    setRailFrom(e.target.value);
+                    setErrorMsg(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleNext();
+                  }}
+                  placeholder="e.g., Nagpur Jn (NGP), Mumbai CSMT, New Delhi (NDLS)"
+                  className="w-full max-w-lg rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-4 py-3 font-body text-[15px] text-light-on-surface focus:border-temple-teal focus:outline-none"
+                />
+
+                <div className="flex flex-wrap gap-2">
+                  {POPULAR_STATIONS.slice(0, 10).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => {
+                        setRailFrom(st);
+                        setErrorMsg(null);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full font-label text-[12.5px] font-semibold border cursor-pointer ${
+                        railFrom === st
+                          ? 'bg-temple-teal text-light-on-primary border-temple-teal'
+                          : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-antique-gold'
+                      }`}
+                    >
+                      {st}
+                    </button>
+                  ))}
+                </div>
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW C: RAIL TO */}
+            {currentStepId === 'railTo' && (
+              <div key="railTo" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Railway Ticket · Destination Station
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    To Station?
+                  </h3>
+                </div>
+
+                <input
+                  type="text"
+                  value={railTo}
+                  onChange={(e) => {
+                    setRailTo(e.target.value);
+                    setErrorMsg(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleNext();
+                  }}
+                  placeholder="e.g., Varanasi Jn (BSB), Ayodhya Cantt (AYC), Jaipur Jn"
+                  className="w-full max-w-lg rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-4 py-3 font-body text-[15px] text-light-on-surface focus:border-temple-teal focus:outline-none"
+                />
+
+                <div className="flex flex-wrap gap-2">
+                  {POPULAR_STATIONS.map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => {
+                        setRailTo(st);
+                        setErrorMsg(null);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full font-label text-[12.5px] font-semibold border cursor-pointer ${
+                        railTo === st
+                          ? 'bg-temple-teal text-light-on-primary border-temple-teal'
+                          : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-antique-gold'
+                      }`}
+                    >
+                      {st}
+                    </button>
+                  ))}
+                </div>
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW C: RAIL DATE */}
+            {currentStepId === 'railDate' && (
+              <div key="railDate" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Railway Ticket · Travel Date
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    Select your Date of Travel
+                  </h3>
+                </div>
+
+                <input
+                  type="date"
+                  min={todayIso}
+                  value={railDate}
+                  onChange={(e) => {
+                    setRailDate(e.target.value);
+                    setErrorMsg(null);
+                  }}
+                  className="w-full max-w-xs rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-4 py-3 font-body text-[15px] text-light-on-surface tabular-nums focus:border-temple-teal focus:outline-none"
+                />
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW C: RAIL TOTAL TRAVELERS */}
+            {currentStepId === 'railTotal' && (
+              <div key="railTotal" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Railway Ticket · Travelers
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    Total No. of Travelers?
+                  </h3>
+                  <p className="font-body text-[13.5px] text-light-on-surface-variant mt-1">
+                    {railTotal === 1
+                      ? 'Solo traveler selected — we will record 1 Adult and jump straight to your Booking Summary.'
+                      : 'Next, you can specify the Adults and Children split.'}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="inline-flex items-center rounded-xl border-2 border-light-outline-variant bg-light-surface-container-lowest p-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleRailTotalChange(railTotal - 1)}
+                      aria-label="Decrease travelers"
+                      className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                    >
+                      <Minus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <input
+                      type="number"
+                      min={1}
+                      max={30}
+                      value={railTotal}
+                      onChange={(e) => handleRailTotalChange(Number(e.target.value))}
+                      className="w-16 text-center font-headline text-[24px] font-bold text-temple-teal tabular-nums focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRailTotalChange(railTotal + 1)}
+                      aria-label="Increase travelers"
+                      className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {[1, 2, 3, 4, 6].map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => handleRailTotalChange(num)}
+                        className={`px-3.5 py-2 rounded-full font-label text-[13px] font-semibold border cursor-pointer tabular-nums ${
+                          railTotal === num
+                            ? 'bg-temple-teal text-light-on-primary border-temple-teal'
+                            : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-antique-gold'
+                        }`}
+                      >
+                        {num === 1 ? '1 (Solo)' : num}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <StepFooter
+                  errorMsg={errorMsg}
+                  onNext={handleNext}
+                  nextLabel={
+                    railTotal === 1 ? 'View Booking Summary' : 'Next Step'
+                  }
+                />
+              </div>
+            )}
+
+            {/* FLOW C: RAIL ADULTS */}
+            {currentStepId === 'railAdults' && (
+              <div key="railAdults" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Railway Ticket · Adults (Total: {railTotal})
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    No. of Adults?
+                  </h3>
+                </div>
+
+                <div className="inline-flex items-center self-start rounded-xl border-2 border-light-outline-variant bg-light-surface-container-lowest p-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleRailAdultsChange(railAdults - 1)}
+                    aria-label="Decrease adults"
+                    className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                  >
+                    <Minus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <span className="w-16 text-center font-headline text-[24px] font-bold text-temple-teal tabular-nums">
+                    {railAdults}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleRailAdultsChange(railAdults + 1)}
+                    aria-label="Increase adults"
+                    className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <p className="font-body text-[13px] text-light-on-surface-variant">
+                  Auto-remaining children: <strong>{railChildren}</strong>
+                </p>
+
+                <StepFooter errorMsg={errorMsg} onNext={handleNext} />
+              </div>
+            )}
+
+            {/* FLOW C: RAIL CHILDREN */}
+            {currentStepId === 'railChildren' && (
+              <div key="railChildren" className={`${animClass} flex flex-col gap-5`}>
+                <div>
+                  <p className="font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                    Railway Ticket · Children (Total: {railTotal})
+                  </p>
+                  <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                    No. of Children?
+                  </h3>
+                </div>
+
+                <div className="inline-flex items-center self-start rounded-xl border-2 border-light-outline-variant bg-light-surface-container-lowest p-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleRailChildrenChange(railChildren - 1)}
+                    aria-label="Decrease children"
+                    className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                  >
+                    <Minus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <span className="w-16 text-center font-headline text-[24px] font-bold text-temple-teal tabular-nums">
+                    {railChildren}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleRailChildrenChange(railChildren + 1)}
+                    aria-label="Increase children"
+                    className="w-10 h-10 rounded-lg bg-light-surface-container-low text-temple-teal flex items-center justify-center cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <p className="font-body text-[13px] text-light-on-surface-variant">
+                  Total split: <strong>{railAdults}</strong>{' '}
+                  {railAdults === 1 ? 'Adult' : 'Adults'} +{' '}
+                  <strong>{railChildren}</strong>{' '}
+                  {railChildren === 1 ? 'Child' : 'Children'} ={' '}
+                  <strong>{railTotal}</strong>
+                </p>
+
+                <StepFooter
+                  errorMsg={errorMsg}
+                  onNext={handleNext}
+                  nextLabel="View Booking Summary"
+                />
+              </div>
+            )}
+
+            {/* FINAL STEP: BOOKING SUMMARY & WHATSAPP CONFIRMATION */}
+            {showSummary && service && (
+              <div key="summary" className={`${animClass} flex flex-col gap-6`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="inline-flex items-center gap-1.5 font-label text-[12px] font-semibold uppercase tracking-wider text-antique-gold">
+                      <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                      <span>Ready to Confirm</span>
+                    </p>
+                    <h3 className="font-headline text-[24px] sm:text-[28px] font-bold text-temple-teal mt-1">
+                      Your Booking Summary
+                    </h3>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={goBack}
+                    className="inline-flex items-center gap-1.5 self-start px-4 py-2 rounded-full border-2 border-light-outline-variant text-temple-teal font-label text-[13px] font-semibold hover:border-temple-teal cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Edit</span>
+                  </button>
+                </div>
+
+                <dl className="divide-y divide-light-outline-variant rounded-xl border border-antique-gold/45 bg-light-surface-container-low/60 overflow-hidden">
+                  {summaryData.rows.map((row) => (
+                    <div
+                      key={row.label}
+                      className="px-4 sm:px-5 py-3.5 flex items-start justify-between gap-4"
+                    >
+                      <dt className="font-label text-[12.5px] font-semibold text-light-on-surface-variant shrink-0">
+                        {row.label}
+                      </dt>
+                      <dd className="flex items-center gap-2.5 text-right">
+                        <span className="font-body text-[14px] font-semibold text-temple-teal">
+                          {row.value}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => jumpToStep(row.step)}
+                          aria-label={`Edit ${row.label}`}
+                          className="text-antique-gold hover:text-temple-teal transition-colors cursor-pointer shrink-0"
+                        >
+                          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={resetAll}
+                    className="px-5 py-3.5 rounded-full border-2 border-light-outline-variant text-temple-teal font-label text-[14px] font-semibold hover:border-temple-teal transition-colors cursor-pointer"
+                  >
+                    Start Another Booking
+                  </button>
+
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleConfirmLogLead}
+                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[15px] font-bold shadow-md transition-colors whitespace-nowrap"
+                  >
+                    <MessageCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    <span>Confirm &amp; Send on WhatsApp</span>
+                  </a>
+                </div>
+
+                {savedNotice && (
+                  <p
+                    role="status"
+                    className="rounded-lg bg-light-success-container text-light-on-success-container px-4 py-2.5 font-body text-[13px] text-center"
+                  >
+                    WhatsApp chat opened with your complete summary for {BRAND_CONTACT.phoneDisplay}. Just hit <strong>Send</strong>!
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+interface StepFooterProps {
+  errorMsg: string | null;
+  onNext: () => void;
+  nextLabel?: string;
+}
+
+function StepFooter({
+  errorMsg,
+  onNext,
+  nextLabel = 'Next Step',
+}: StepFooterProps) {
+  return (
+    <div className="pt-2 flex flex-col gap-3">
+      {errorMsg && (
+        <p
+          role="alert"
+          className="font-body text-[13px] font-medium text-light-error"
+        >
+          {errorMsg}
+        </p>
+      )}
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={onNext}
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[14px] font-semibold shadow-sm transition-colors cursor-pointer"
+        >
+          <span>{nextLabel}</span>
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
