@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -41,6 +41,7 @@ import {
 } from '../utils/format';
 import { saveEnquiryToFirestore } from '../lib/firestoreRepo';
 import { TraveytoLogo } from './TraveytoLogo';
+import { TripWizardPrefill } from '../types';
 
 type StepId =
   | 'destination'
@@ -119,7 +120,11 @@ const SERVICE_OPTIONS: ServiceOption[] = [
 const NIGHT_PRESETS = [2, 3, 4, 5, 6, 7];
 const IRCTC_TRAIN_SEARCH_URL = 'https://www.irctc.co.in/nget/train-search';
 
-export function TripPlannerWizard() {
+interface TripPlannerWizardProps {
+  prefill?: TripWizardPrefill | null;
+}
+
+export function TripPlannerWizard({ prefill }: TripPlannerWizardProps) {
   const todayIso = useMemo(() => getTodayIso(), []);
   const defaultTravelIso = useMemo(() => {
     const d = new Date();
@@ -153,8 +158,15 @@ export function TripPlannerWizard() {
   );
   const [hotelCategory, setHotelCategory] = useState<HotelCategory>('4 Star');
   const [nights, setNights] = useState(3);
+  const [needsCustomization, setNeedsCustomization] = useState<'Yes' | 'No'>('No');
   const [customization, setCustomization] = useState('');
   const [requireFlights, setRequireFlights] = useState<'Yes' | 'No'>('No');
+  const [visaRequired, setVisaRequired] = useState<'Yes' | 'No'>('No');
+
+  // Shared contact details (populated when handed off from Santa Assistant)
+  const [contactName, setContactName] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [fromSantaPrefill, setFromSantaPrefill] = useState(false);
 
   // Flow B: Flight Ticket
   const [flightFrom, setFlightFrom] = useState('');
@@ -174,6 +186,78 @@ export function TripPlannerWizard() {
   const [railTotal, setRailTotal] = useState(1);
   const [railAdults, setRailAdults] = useState(1);
   const [railChildren, setRailChildren] = useState(0);
+
+  // Hydrate every field 1:1 when handed off from Santa Travel Assistant
+  useEffect(() => {
+    if (!prefill) return;
+
+    const cleanDests = prefill.destinations
+      .map((d) => capitalizeDestination(d))
+      .filter(Boolean);
+    const total = Math.max(1, Math.min(30, prefill.totalTravelers || 1));
+    const adults =
+      total === 1 ? 1 : Math.max(1, Math.min(total, prefill.adults || 1));
+    const children = total === 1 ? 0 : Math.max(0, total - adults);
+
+    setService(prefill.service);
+    setDirection('forward');
+    setErrorMsg(null);
+    setSubmitError(null);
+    setSubmitted(false);
+    setFromSantaPrefill(true);
+
+    setContactName(prefill.contactName.trim());
+    setContactPhone(prefill.contactPhone.trim());
+
+    if (
+      prefill.service === 'domestic' ||
+      prefill.service === 'international'
+    ) {
+      setSelectedRegion('');
+      setDestination('');
+      setSelectedDestinations(cleanDests);
+      setBudgetPerPerson(prefill.budgetPerPerson);
+      setTourDate(prefill.travelDate || defaultTravelIso);
+      setTourPeople(total);
+      setTourAdults(adults);
+      setTourChildren(children);
+      setMealPlan(prefill.mealPlan);
+      setHotelCategory(prefill.hotelCategory);
+      setNights(Math.max(1, prefill.nights || 3));
+      setNeedsCustomization(prefill.needsCustomization);
+      setCustomization(
+        prefill.needsCustomization === 'Yes' ? prefill.customization : ''
+      );
+      setRequireFlights(
+        prefill.service === 'domestic' ? prefill.requireFlights : 'No'
+      );
+      setVisaRequired(
+        prefill.service === 'international' ? prefill.visaRequired : 'No'
+      );
+    } else if (prefill.service === 'flight') {
+      setFlightFrom(prefill.fromPoint);
+      setFlightTo(prefill.toPoint);
+      setFlightTripType(prefill.tripType);
+      setFlightDate(prefill.travelDate || defaultTravelIso);
+      setFlightReturnDate(
+        prefill.tripType === 'Round Trip' ? prefill.returnDate : ''
+      );
+      setFlightName(prefill.contactName.trim());
+      setFlightTotal(total);
+      setFlightAdults(adults);
+      setFlightChildren(children);
+    } else {
+      setRailFrom(prefill.fromPoint);
+      setRailTo(prefill.toPoint);
+      setRailDate(prefill.travelDate || defaultTravelIso);
+      setRailTotal(total);
+      setRailAdults(adults);
+      setRailChildren(children);
+    }
+
+    setStepIndex(0);
+    setShowSummary(true);
+  }, [prefill, defaultTravelIso]);
 
   // Compute active step list dynamically based on strict business rules
   const steps = useMemo<StepId[]>(() => {
@@ -312,7 +396,12 @@ export function TripPlannerWizard() {
     setTourPeople(2);
     setTourAdults(2);
     setTourChildren(0);
+    setNeedsCustomization('No');
     setCustomization('');
+    setVisaRequired('No');
+    setContactName('');
+    setContactPhone('');
+    setFromSantaPrefill(false);
     setFlightFrom('');
     setFlightTo('');
     setFlightName('');
@@ -575,9 +664,13 @@ export function TripPlannerWizard() {
 
   // Summary rows + neatly formatted WhatsApp message
   const summaryData = useMemo(() => {
+    type SummaryRow = { label: string; value: string; step: StepId | null };
     if (!service) {
-      return { rows: [] as { label: string; value: string; step: StepId }[], whatsappMessage: '' };
+      return { rows: [] as SummaryRow[], whatsappMessage: '' };
     }
+
+    const resolvedName = (contactName || flightName).trim();
+    const resolvedPhone = contactPhone.trim();
 
     if (service === 'domestic' || service === 'international') {
       const label =
@@ -586,46 +679,65 @@ export function TripPlannerWizard() {
       const numericBudget = Number(String(budgetPerPerson).replace(/[^\d]/g, ''));
       const formattedBudget = numericBudget
         ? `${formatINR(numericBudget)} per person`
-        : `${formatINR(budgetEstimate.min)} – ${formatINR(budgetEstimate.max)} per person`;
+        : fromSantaPrefill
+          ? 'Flexible / Best Quote'
+          : `${formatINR(budgetEstimate.min)} – ${formatINR(budgetEstimate.max)} per person`;
       const peopleText =
         tourPeople === 1
           ? '1 Adult (Solo Traveler)'
           : `${tourPeople} Travelers (${tourAdults} ${tourAdults === 1 ? 'Adult' : 'Adults'}, ${tourChildren} ${tourChildren === 1 ? 'Child' : 'Children'})`;
       const stayText = `${nights} ${nights === 1 ? 'Night' : 'Nights'} / ${nights + 1} Days`;
-      const customText = customization.trim() || 'None (Standard curated itinerary)';
+      const customText =
+        needsCustomization === 'Yes' || customization.trim()
+          ? customization.trim()
+            ? `Yes — ${customization.trim()}`
+            : 'Yes (to be discussed)'
+          : 'No';
 
-      const rows: { label: string; value: string; step: StepId }[] = [
+      const rows: SummaryRow[] = [
         { label: 'Service Type', value: label, step: 'destination' },
         {
           label: selectedDestinations.length > 1 ? 'Destinations' : 'Destination',
           value: displayDest,
           step: 'destination',
         },
-        { label: 'Approx. Budget', value: formattedBudget, step: 'budget' },
         { label: 'Travel Date', value: formatReadableDate(tourDate), step: 'travelDate' },
-        { label: 'Travelers', value: peopleText, step: 'people' },
-        { label: 'Meal Plan', value: mealPlan, step: 'mealPlan' },
-        { label: 'Hotel Category', value: hotelCategory, step: 'hotelCategory' },
         { label: 'Duration', value: stayText, step: 'nights' },
-        { label: 'Customization', value: customText, step: 'customization' },
-        { label: 'Flight Tickets Required?', value: requireFlights, step: 'flightNeeded' },
       ];
+      if (service === 'international') {
+        rows.push({
+          label: 'Visa Required',
+          value: visaRequired,
+          step: null,
+        });
+      }
+      rows.push(
+        { label: 'Travelers', value: peopleText, step: 'people' },
+        { label: 'Hotel Category', value: hotelCategory, step: 'hotelCategory' },
+        { label: 'Meal Plan', value: mealPlan, step: 'mealPlan' },
+        { label: 'Approx. Budget', value: formattedBudget, step: 'budget' },
+        { label: 'Customization', value: customText, step: 'customization' }
+      );
+      if (service === 'domestic') {
+        rows.push({
+          label: 'Flight Tickets Required?',
+          value: requireFlights,
+          step: 'flightNeeded',
+        });
+      }
+      if (resolvedName) {
+        rows.push({ label: 'Name', value: resolvedName, step: null });
+      }
+      if (resolvedPhone) {
+        rows.push({ label: 'Phone / WhatsApp', value: resolvedPhone, step: null });
+      }
 
       const whatsappMessage = [
         `Namaste Traveyto Divine Moments!`,
         `I would like to book / enquire about a *${label}*.`,
         '',
         `*Booking Summary:*`,
-        `• Service: ${label}`,
-        `• Destination: ${displayDest}`,
-        `• Budget (per person): ${formattedBudget}`,
-        `• Travel Date: ${formatReadableDate(tourDate)}`,
-        `• Travelers: ${peopleText}`,
-        `• Meal Plan: ${mealPlan}`,
-        `• Hotel Category: ${hotelCategory}`,
-        `• Duration: ${stayText}`,
-        `• Customization: ${customText}`,
-        `• Flight Tickets Needed: ${requireFlights}`,
+        ...rows.map((r) => `• ${r.label}: ${r.value}`),
         '',
         `Please share the best itinerary and quote. Thank you!`,
       ].join('\n');
@@ -639,7 +751,8 @@ export function TripPlannerWizard() {
           ? '1 Adult (Solo Traveler)'
           : `${flightTotal} Travelers (${flightAdults} ${flightAdults === 1 ? 'Adult' : 'Adults'}, ${flightChildren} ${flightChildren === 1 ? 'Child' : 'Children'})`;
 
-      const rows: { label: string; value: string; step: StepId }[] = [
+      const rows: SummaryRow[] = [
+        { label: 'Service Type', value: 'Flight Ticket', step: null },
         { label: 'From', value: flightFrom.trim(), step: 'flightFrom' },
         { label: 'To', value: flightTo.trim(), step: 'flightTo' },
         { label: 'Trip Type', value: flightTripType, step: 'flightTripType' },
@@ -653,29 +766,22 @@ export function TripPlannerWizard() {
         });
       }
       rows.push(
-        { label: 'Full Name', value: flightName.trim(), step: 'flightName' },
-        { label: 'Travelers', value: travelersLabel, step: 'flightTotal' }
+        { label: 'Travelers', value: travelersLabel, step: 'flightTotal' },
+        { label: 'Full Name', value: resolvedName, step: 'flightName' }
       );
+      if (resolvedPhone) {
+        rows.push({ label: 'Phone / WhatsApp', value: resolvedPhone, step: null });
+      }
 
       const whatsappMessage = [
         `Namaste Traveyto Divine Moments!`,
         `I would like to book a *Flight Ticket*.`,
         '',
         `*Flight Booking Summary:*`,
-        `• From: ${flightFrom.trim()}`,
-        `• To: ${flightTo.trim()}`,
-        `• Trip Type: ${flightTripType}`,
-        `• Date of Travel: ${formatReadableDate(flightDate)}`,
-        flightTripType === 'Round Trip'
-          ? `• Return Date: ${formatReadableDate(flightReturnDate)}`
-          : null,
-        `• Full Name: ${flightName.trim()}`,
-        `• Total Travelers: ${travelersLabel}`,
+        ...rows.map((r) => `• ${r.label}: ${r.value}`),
         '',
         `Please share the best available flight options and fares.`,
-      ]
-        .filter((line): line is string => line !== null)
-        .join('\n');
+      ].join('\n');
 
       return { rows, whatsappMessage };
     }
@@ -686,7 +792,8 @@ export function TripPlannerWizard() {
         ? '1 Adult (Solo Traveler)'
         : `${railTotal} Travelers (${railAdults} ${railAdults === 1 ? 'Adult' : 'Adults'}, ${railChildren} ${railChildren === 1 ? 'Child' : 'Children'})`;
 
-    const rows: { label: string; value: string; step: StepId }[] = [
+    const rows: SummaryRow[] = [
+      { label: 'Service Type', value: 'Railway Ticket', step: null },
       { label: 'From Station', value: railFrom.trim(), step: 'railFrom' },
       { label: 'To Station', value: railTo.trim(), step: 'railTo' },
       { label: 'Date of Travel', value: formatReadableDate(railDate), step: 'railDate' },
@@ -697,17 +804,19 @@ export function TripPlannerWizard() {
         step: 'railDate',
       },
     ];
+    if (resolvedName) {
+      rows.push({ label: 'Name', value: resolvedName, step: null });
+    }
+    if (resolvedPhone) {
+      rows.push({ label: 'Phone / WhatsApp', value: resolvedPhone, step: null });
+    }
 
     const whatsappMessage = [
       `Namaste Traveyto Divine Moments!`,
       `I would like to book a *Railway Ticket*.`,
       '',
       `*Railway Booking Summary:*`,
-      `• From Station: ${railFrom.trim()}`,
-      `• To Station: ${railTo.trim()}`,
-      `• Date of Travel: ${formatReadableDate(railDate)}`,
-      `• Total Travelers: ${travelersLabel}`,
-      `• Availability: Train availability to be verified by team`,
+      ...rows.map((r) => `• ${r.label}: ${r.value}`),
       '',
       `Please share train availability and booking details.`,
     ].join('\n');
@@ -718,6 +827,7 @@ export function TripPlannerWizard() {
     selectedDestinations,
     budgetPerPerson,
     budgetEstimate,
+    fromSantaPrefill,
     tourDate,
     tourPeople,
     tourAdults,
@@ -725,8 +835,12 @@ export function TripPlannerWizard() {
     mealPlan,
     hotelCategory,
     nights,
+    needsCustomization,
     customization,
     requireFlights,
+    visaRequired,
+    contactName,
+    contactPhone,
     flightFrom,
     flightTo,
     flightTripType,
@@ -761,7 +875,7 @@ export function TripPlannerWizard() {
     try {
       await saveEnquiryToFirestore({
         source: 'custom-wizard',
-        name: service === 'flight' ? flightName.trim() : '',
+        name: (contactName || flightName).trim(),
         city:
           service === 'flight'
             ? flightFrom.trim()
@@ -769,7 +883,7 @@ export function TripPlannerWizard() {
               ? railFrom.trim()
               : '',
         email: '',
-        phone: '',
+        phone: contactPhone.trim(),
         destination: isTour
           ? multiDest
           : service === 'flight'
@@ -779,7 +893,7 @@ export function TripPlannerWizard() {
           service === 'domestic'
             ? 'Domestic Tour'
             : service === 'international'
-              ? 'International Tour'
+              ? `International Tour${visaRequired === 'Yes' ? ' (Visa)' : ''}`
               : service === 'flight'
                 ? `Flight Ticket (${flightTripType})`
                 : 'Railway Ticket',
@@ -2400,21 +2514,95 @@ export function TripPlannerWizard() {
                         {row.label}
                       </dt>
                       <dd className="flex items-center gap-2.5 text-right">
-                        <span className="font-body text-[14px] font-semibold text-temple-teal">
-                          {row.value}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => jumpToStep(row.step)}
-                          aria-label={`Edit ${row.label}`}
-                          className="text-antique-gold hover:text-temple-teal transition-colors cursor-pointer shrink-0"
-                        >
-                          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
+                        {row.label === 'Visa Required' ? (
+                          <div className="inline-flex rounded-full bg-light-surface-container-lowest p-0.5 border border-light-outline-variant">
+                            {(['No', 'Yes'] as const).map((opt) => (
+                              <button
+                                key={opt}
+                                type="button"
+                                onClick={() => setVisaRequired(opt)}
+                                className={`px-3 py-0.5 rounded-full font-label text-[12px] font-semibold transition-colors cursor-pointer ${
+                                  visaRequired === opt
+                                    ? 'bg-temple-teal text-light-on-primary'
+                                    : 'text-temple-teal hover:bg-light-surface-container'
+                                }`}
+                              >
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <>
+                            <span className="font-body text-[14px] font-semibold text-temple-teal">
+                              {row.value}
+                            </span>
+                            {row.step !== null && (
+                              <button
+                                type="button"
+                                onClick={() => jumpToStep(row.step!)}
+                                aria-label={`Edit ${row.label}`}
+                                className="text-antique-gold hover:text-temple-teal transition-colors cursor-pointer shrink-0"
+                              >
+                                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
+                            )}
+                          </>
+                        )}
                       </dd>
                     </div>
                   ))}
                 </dl>
+
+                {(service === 'domestic' || service === 'international') && (
+                  <div className="rounded-xl bg-antique-gold/10 border border-antique-gold/45 p-4 flex flex-col gap-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span className="font-label text-[13.5px] font-bold text-temple-teal">
+                        Need to tweak your customization note?
+                      </span>
+                      <div className="inline-flex self-start sm:self-auto rounded-full bg-light-surface-container-lowest p-0.5 border border-antique-gold/60 shrink-0">
+                        {(['No', 'Yes'] as const).map((opt) => {
+                          const isCustomActive =
+                            needsCustomization === 'Yes' ||
+                            customization.trim().length > 0;
+                          const selected =
+                            opt === 'Yes' ? isCustomActive : !isCustomActive;
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => {
+                                setNeedsCustomization(opt);
+                                if (opt === 'No') setCustomization('');
+                              }}
+                              className={`px-3.5 py-1 rounded-full font-label text-[12px] font-semibold transition-colors cursor-pointer ${
+                                selected
+                                  ? 'bg-temple-teal text-light-on-primary'
+                                  : 'text-temple-teal hover:bg-light-surface-container'
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    {(needsCustomization === 'Yes' ||
+                      customization.trim().length > 0) && (
+                      <textarea
+                        rows={2}
+                        value={customization}
+                        onChange={(e) => {
+                          setCustomization(e.target.value);
+                          if (e.target.value.trim()) {
+                            setNeedsCustomization('Yes');
+                          }
+                        }}
+                        placeholder="e.g., private cab, candlelight dinner, Jain food, adventure activities..."
+                        className="w-full rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-[13.5px] text-light-on-surface focus:border-temple-teal focus:outline-none resize-none"
+                      />
+                    )}
+                  </div>
+                )}
 
                 {service === 'railway' && (
                   <div className="rounded-xl bg-light-surface-container-low border border-antique-gold/45 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2450,7 +2638,11 @@ export function TripPlannerWizard() {
                     className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-antique-gold hover:bg-antique-gold-hover text-on-antique-gold font-label text-[15px] font-bold shadow-md disabled:opacity-60 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
-                    <span>{isSubmitting ? 'Submitting...' : 'Submit Enquiry'}</span>
+                    <span>
+                      {isSubmitting
+                        ? 'Submitting...'
+                        : 'Confirm & Submit Enquiry'}
+                    </span>
                   </button>
                 </div>
               </div>

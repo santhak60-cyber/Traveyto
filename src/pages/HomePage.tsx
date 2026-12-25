@@ -18,6 +18,7 @@ import {
   HomeCategory,
   PageRoute,
   TourPackage,
+  TripWizardPrefill,
 } from '../types';
 import { STITCH_IMAGES } from '../data/images';
 import {
@@ -46,6 +47,7 @@ interface HomePageProps {
   ) => void;
   onOpenItinerary: (pkg: TourPackage, ctx?: { departureCity: string; travelMonth: string }) => void;
   onBookPackage: (prefill: BookingPrefill) => void;
+  wizardPrefill?: TripWizardPrefill | null;
 }
 
 const HOME_TABS: { id: HomeCategory; label: string }[] = [
@@ -62,6 +64,7 @@ export function HomePage({
   onNavigate,
   onOpenItinerary,
   onBookPackage,
+  wizardPrefill,
 }: HomePageProps) {
   const trendingRef = useRef<HTMLElement | null>(null);
 
@@ -355,7 +358,7 @@ export function HomePage({
       </section>
 
       {/* Interactive Step-by-Step Trip & Ticket Booking Wizard */}
-      <TripPlannerWizard />
+      <TripPlannerWizard prefill={wizardPrefill} />
 
       {/* Popular Packages 5-Card Strip */}
       <section id="popular-categories" className="py-12 lg:py-16 bg-light-surface">

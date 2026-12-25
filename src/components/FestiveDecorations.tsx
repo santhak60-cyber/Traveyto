@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { SantaTravelBot } from './SantaTravelBot';
+import { TripWizardPrefill } from '../types';
 
 // Automatically show Christmas & New Year decorations through January 31, 2027 (inclusive).
 const FESTIVE_END_MS = new Date(2027, 0, 31, 23, 59, 59, 999).getTime();
@@ -183,7 +184,11 @@ function buildSnowflakes(): SnowflakeSpec[] {
  * Travel Assistant Bot peeking from the left edge. Snowfall and sleigh stay
  * strictly `pointer-events-none`.
  */
-export function FestiveOverlays() {
+interface FestiveOverlaysProps {
+  onOpenFullSummary?: (prefill: TripWizardPrefill) => void;
+}
+
+export function FestiveOverlays({ onOpenFullSummary }: FestiveOverlaysProps) {
   const snowflakes = useMemo(() => buildSnowflakes(), []);
   const [sleighDone, setSleighDone] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -523,7 +528,10 @@ export function FestiveOverlays() {
       </div>
 
       {/* Interactive Peeking Santa Travel Assistant Bot (outside pointer-events-none overlay) */}
-      <SantaTravelBot visible={sleighDone} />
+      <SantaTravelBot
+        visible={sleighDone}
+        onOpenFullSummary={onOpenFullSummary}
+      />
     </>
   );
 }

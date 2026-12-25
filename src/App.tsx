@@ -4,6 +4,7 @@ import {
   CatalogCategory,
   PageRoute,
   TourPackage,
+  TripWizardPrefill,
 } from './types';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -36,6 +37,8 @@ export default function App() {
     useState<CatalogCategory>('all');
   const [bookingPrefill, setBookingPrefill] =
     useState<BookingPrefill | null>(null);
+  const [wizardPrefill, setWizardPrefill] =
+    useState<TripWizardPrefill | null>(null);
   const [drawerPkg, setDrawerPkg] = useState<TourPackage | null>(null);
   const [drawerCtx, setDrawerCtx] = useState<{
     departureCity?: string;
@@ -94,6 +97,19 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleSantaHandoff = useCallback((prefill: TripWizardPrefill) => {
+    setWizardPrefill(prefill);
+    setRoute('home');
+    if (window.location.hash) {
+      window.location.hash = '';
+    }
+    window.setTimeout(() => {
+      document
+        .getElementById('plan-trip-wizard')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface">
       {festiveActive && <FestiveBanner />}
@@ -109,6 +125,7 @@ export default function App() {
             onNavigate={handleNavigate}
             onOpenItinerary={handleOpenItinerary}
             onBookPackage={handleBookPackage}
+            wizardPrefill={wizardPrefill}
           />
         )}
         {route === 'catalog' && (
@@ -129,7 +146,9 @@ export default function App() {
       </main>
 
       <Footer onNavigate={handleNavigate} />
-      {festiveActive && <FestiveOverlays />}
+      {festiveActive && (
+        <FestiveOverlays onOpenFullSummary={handleSantaHandoff} />
+      )}
       <FloatingWhatsApp />
 
       <ItineraryDrawer

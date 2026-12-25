@@ -155,3 +155,30 @@ export interface FirestoreNewsletterRecord {
   email: string;
   createdAt: string;
 }
+
+export interface TripWizardPrefill {
+  service: 'domestic' | 'international' | 'flight' | 'railway';
+  destinations: string[];
+  travelDate: string;
+  returnDate: string;
+  nights: number;
+  visaRequired: 'Yes' | 'No';
+  totalTravelers: number;
+  adults: number;
+  children: number;
+  hotelCategory: '3 Star' | '4 Star' | '5 Star';
+  mealPlan:
+    | '3-time meal (Breakfast, Lunch & Dinner)'
+    | '2-time meal (Breakfast & Dinner)';
+  budgetPerPerson: string;
+  needsCustomization: 'Yes' | 'No';
+  customization: string;
+  requireFlights: 'Yes' | 'No';
+  tripType: 'One Way' | 'Round Trip';
+  fromPoint: string;
+  toPoint: string;
+  contactName: string;
+  contactPhone: string;
+  nonce: number;
+}
+
