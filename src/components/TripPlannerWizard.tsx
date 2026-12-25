@@ -131,7 +131,6 @@ export function TripPlannerWizard() {
   const [savedNotice, setSavedNotice] = useState(false);
 
   // Flow A: Domestic / International Tour
-  const [selectedRegion, setSelectedRegion] = useState('');
   const [destination, setDestination] = useState('');
   const [budgetPerPerson, setBudgetPerPerson] = useState('');
   const [tourDate, setTourDate] = useState(defaultTravelIso);
@@ -211,24 +210,33 @@ export function TripPlannerWizard() {
   const regionList =
     tourService === 'domestic' ? DOMESTIC_REGIONS : INTERNATIONAL_REGIONS;
 
-  const matchedRegion = useMemo(() => {
-    if (selectedRegion) {
-      return matchRegionGuide(selectedRegion, tourService);
-    }
-    return matchRegionGuide(destination, tourService);
-  }, [selectedRegion, destination, tourService]);
+  const trimmedDestination = destination.trim();
+  const destinationKey = trimmedDestination.toLowerCase();
+  const displayDestination = trimmedDestination.replace(/\p{L}/u, (letter) =>
+    letter.toUpperCase()
+  );
+  const matchedRegion = useMemo(
+    () => matchRegionGuide(destinationKey, tourService),
+    [destinationKey, tourService]
+  );
+  const selectedRegionName =
+    matchedRegion?.name.toLowerCase() === destinationKey ? matchedRegion.name : '';
 
   const budgetEstimate = useMemo(
-    () => getBudgetEstimate(destination, selectedRegion, tourService),
-    [destination, selectedRegion, tourService]
+    () => getBudgetEstimate(matchedRegion, tourService),
+    [matchedRegion, tourService]
   );
+
+  const updateDestination = (value: string) => {
+    setDestination(value);
+    setErrorMsg(null);
+  };
 
   const selectService = (next: WizardServiceType) => {
     setErrorMsg(null);
     setSavedNotice(false);
     setDirection('forward');
     if (next !== service) {
-      setSelectedRegion('');
       setDestination('');
       setBudgetPerPerson('');
     }
@@ -244,7 +252,6 @@ export function TripPlannerWizard() {
     setDirection('back');
     setErrorMsg(null);
     setSavedNotice(false);
-    setSelectedRegion('');
     setDestination('');
     setBudgetPerPerson('');
     setCustomization('');
@@ -358,12 +365,9 @@ export function TripPlannerWizard() {
 
     switch (currentStepId) {
       case 'destination':
-        if (!destination.trim() && !selectedRegion.trim()) {
+        if (!trimmedDestination) {
           setErrorMsg('Please enter or select a destination to continue.');
           return;
-        }
-        if (!destination.trim() && selectedRegion.trim()) {
-          setDestination(selectedRegion.trim());
         }
         break;
       case 'budget': {
@@ -474,12 +478,6 @@ export function TripPlannerWizard() {
     if (service === 'domestic' || service === 'international') {
       const label =
         service === 'domestic' ? 'Domestic Tour' : 'International Tour';
-      const displayDest =
-        selectedRegion &&
-        destination.trim() &&
-        !destination.toLowerCase().includes(selectedRegion.toLowerCase())
-          ? `${destination.trim()}, ${selectedRegion}`
-          : destination.trim() || selectedRegion;
       const numericBudget = Number(String(budgetPerPerson).replace(/[^\d]/g, ''));
       const formattedBudget = numericBudget
         ? `${formatINR(numericBudget)} per person`
@@ -493,7 +491,7 @@ export function TripPlannerWizard() {
 
       const rows: { label: string; value: string; step: StepId }[] = [
         { label: 'Service Type', value: label, step: 'destination' },
-        { label: 'Destination', value: displayDest, step: 'destination' },
+        { label: 'Destination', value: displayDestination, step: 'destination' },
         { label: 'Approx. Budget', value: formattedBudget, step: 'budget' },
         { label: 'Travel Date', value: formatReadableDate(tourDate), step: 'travelDate' },
         { label: 'No. of People', value: peopleText, step: 'people' },
@@ -510,7 +508,7 @@ export function TripPlannerWizard() {
         '',
         `*Booking Summary:*`,
         `• Service: ${label}`,
-        `• Destination: ${displayDest}`,
+        `• Destination: ${displayDestination}`,
         `• Budget (per person): ${formattedBudget}`,
         `• Travel Date: ${formatReadableDate(tourDate)}`,
         `• Travelers: ${peopleText}`,
@@ -602,8 +600,7 @@ export function TripPlannerWizard() {
     return { rows, whatsappMessage };
   }, [
     service,
-    selectedRegion,
-    destination,
+    displayDestination,
     budgetPerPerson,
     budgetEstimate,
     tourDate,
@@ -654,7 +651,7 @@ export function TripPlannerWizard() {
       email: '',
       phone: '',
       destination: isTour
-        ? destination.trim() || selectedRegion || 'Custom Destination'
+        ? displayDestination
         : service === 'flight'
           ? `${flightFrom.trim()} → ${flightTo.trim()}`
           : `${railFrom.trim()} → ${railTo.trim()}`,
@@ -846,16 +843,7 @@ export function TripPlannerWizard() {
                       <input
                         type="text"
                         value={destination}
-                        onChange={(e) => {
-                          setDestination(e.target.value);
-                          setErrorMsg(null);
-                          const match = matchRegionGuide(
-                            e.target.value,
-                            tourService
-                          );
-                          if (match) setSelectedRegion(match.name);
-                          else if (!e.target.value.trim()) setSelectedRegion('');
-                        }}
+                        onChange={(e) => updateDestination(e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleNext();
                         }}
@@ -874,13 +862,8 @@ export function TripPlannerWizard() {
                       Or select from dropdown
                     </span>
                     <select
-                      value={selectedRegion}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setSelectedRegion(val);
-                        setDestination(val);
-                        setErrorMsg(null);
-                      }}
+                      value={selectedRegionName}
+                      onChange={(e) => updateDestination(e.target.value)}
                       className="w-full rounded-lg border-2 border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-3 font-body text-[15px] text-light-on-surface focus:border-temple-teal focus:outline-none"
                     >
                       <option value="">
@@ -904,16 +887,13 @@ export function TripPlannerWizard() {
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {regionList.slice(0, 9).map((r) => {
-                      const active = selectedRegion === r.name;
+                      const active = selectedRegionName === r.name;
                       return (
                         <button
                           key={r.name}
                           type="button"
-                          onClick={() => {
-                            setSelectedRegion(r.name);
-                            setDestination(r.name);
-                            setErrorMsg(null);
-                          }}
+                          aria-pressed={active}
+                          onClick={() => updateDestination(r.name)}
                           className={`px-3.5 py-1.5 rounded-full font-label text-[12.5px] font-semibold border transition-colors cursor-pointer ${
                             active
                               ? 'bg-temple-teal text-light-on-primary border-temple-teal'
@@ -938,21 +918,15 @@ export function TripPlannerWizard() {
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {matchedRegion.spots.map((spot) => {
-                        const picked =
-                          destination.toLowerCase() === spot.toLowerCase();
+                        const picked = destinationKey === spot.toLowerCase();
                         return (
                           <button
                             key={spot}
                             type="button"
-                            onClick={() => {
-                              setDestination(`${spot}, ${matchedRegion.name}`);
-                              setErrorMsg(null);
-                            }}
+                            aria-pressed={picked}
+                            onClick={() => updateDestination(spot)}
                             className={`px-3.5 py-1.5 rounded-full font-label text-[12.5px] font-semibold border transition-all cursor-pointer ${
-                              picked ||
-                              destination
-                                .toLowerCase()
-                                .startsWith(spot.toLowerCase())
+                              picked
                                 ? 'bg-antique-gold text-on-antique-gold border-antique-gold shadow-sm'
                                 : 'bg-light-surface-container-lowest text-temple-teal border-antique-gold/40 hover:border-antique-gold hover:bg-antique-gold/10'
                             }`}
@@ -986,7 +960,7 @@ export function TripPlannerWizard() {
                   <div>
                     <p className="font-label text-[11px] font-semibold uppercase tracking-wider text-antique-gold">
                       Estimated Budget Range for{' '}
-                      {destination.trim() || selectedRegion || 'your trip'}
+                      {displayDestination || 'your trip'}
                     </p>
                     <p className="font-headline text-[26px] font-bold mt-0.5 tabular-nums">
                       {formatINR(budgetEstimate.min)} –{' '}

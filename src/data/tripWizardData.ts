@@ -259,6 +259,11 @@ export function matchRegionGuide(
   const exact = list.find((r) => r.name.toLowerCase() === q);
   if (exact) return exact;
 
+  const spotRegion = list.find((r) =>
+    r.spots.some((spot) => spot.toLowerCase() === q)
+  );
+  if (spotRegion) return spotRegion;
+
   return (
     list.find(
       (r) =>
@@ -270,8 +275,7 @@ export function matchRegionGuide(
 }
 
 export function getBudgetEstimate(
-  destination: string,
-  regionName: string,
+  region: RegionGuide | null,
   serviceType: 'domestic' | 'international'
 ): {
   min: number;
@@ -279,10 +283,6 @@ export function getBudgetEstimate(
   note: string;
   presets: number[];
 } {
-  const region =
-    matchRegionGuide(regionName, serviceType) ||
-    matchRegionGuide(destination, serviceType);
-
   if (region) {
     const mid = Math.round(((region.budgetMin + region.budgetMax) / 2) / 500) * 500;
     const comfort = Math.round((region.budgetMax * 1.15) / 500) * 500;
